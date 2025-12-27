@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Player } from '../../firebase/types';
+import { useAnimatedValue } from '../../hooks/useAnimatedValue';
 import ScoreEditor from './ScoreEditor';
 import InlineTextEditor from './InlineTextEditor';
 import './PlayerCard.css';
@@ -25,6 +26,12 @@ export default function PlayerCard({
   const [isEditingName, setIsEditingName] = useState(false);
   const [hasFlash, setHasFlash] = useState(false);
   const prevScoreRef = useRef(player.score);
+
+  // Animate score counting for viewers (non-admin)
+  const animatedScore = useAnimatedValue(player.score, {
+    duration: 400,
+    enabled: !isAdmin && !isPending,
+  });
 
   // Flash effect when score changes (but not during pending state)
   useEffect(() => {
@@ -123,7 +130,7 @@ export default function PlayerCard({
           />
         ) : (
           <span className={`score-value ${player.score > 0 ? 'positive' : player.score < 0 ? 'negative' : ''}`}>
-            {player.score}
+            {isAdmin ? player.score : animatedScore}
           </span>
         )}
       </div>

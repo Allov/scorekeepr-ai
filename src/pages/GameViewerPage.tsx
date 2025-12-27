@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useGameRealtime } from '../hooks/useGameRealtime';
 import GameHeader from '../components/game/GameHeader';
-import PlayerList from '../components/game/PlayerList';
+import AnimatedPlayerList from '../components/game/AnimatedPlayerList';
 import ScoreGraph from '../components/game/ScoreGraph';
 import './GamePage.css';
 
@@ -53,7 +53,7 @@ export default function GameViewerPage() {
     <div className="game-page">
       <div className="container">
         <GameHeader gameName={game.name} />
-        <PlayerList players={sortedPlayers} isAdmin={false} />
+        <AnimatedPlayerList players={sortedPlayers} />
         <ScoreGraph
           players={sortedPlayers}
           history={game.history}

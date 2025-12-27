@@ -1,0 +1,11 @@
+.animated-player-list {
+  position: relative;
+}
+
+.animated-player-wrapper {
+  will-change: transform;
+}
+
+.animated-player-wrapper.animating {
+  z-index: 1;
+}
