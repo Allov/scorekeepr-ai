@@ -281,32 +281,6 @@ export default function GameAdminPage() {
 
         <AddPlayerForm onAdd={handleAddPlayer} />
 
-        <div className="share-section">
-          <h3>Share with viewers</h3>
-          <div className="share-url-row">
-            <input
-              type="text"
-              value={viewerUrl}
-              readOnly
-              className="share-url-input"
-            />
-            <button
-              className="share-copy-btn"
-              onClick={() => copyToClipboard(viewerUrl)}
-            >
-              Copy
-            </button>
-            {canShare && (
-              <button
-                className="share-native-btn"
-                onClick={handleNativeShare}
-              >
-                Share
-              </button>
-            )}
-          </div>
-        </div>
-
         <footer className="admin-footer">
           <span className="admin-indicator">Admin mode</span>
           <span className="edit-hint">Drag to reorder, tap to edit names and scores</span>
