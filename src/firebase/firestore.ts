@@ -457,6 +457,7 @@ export async function undoLastAction(
       break;
 
     case 'reset':
+    case 'bulk_score':
       // Restore previous scores from the snapshot stored in previousValue
       const previousScores = lastEntry.previousValue as Record<string, number>;
       updatedPlayers = game.players.map((p) => ({
@@ -504,6 +505,80 @@ export async function resetAllScores(
     previousValue: createScoreSnapshot(game.players),
     newValue: createScoreSnapshot(updatedPlayers),
     scoreSnapshot: createScoreSnapshot(updatedPlayers),
+  };
+
+  const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);
+
+  await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
+    players: updatedPlayers,
+    history: updatedHistory,
+    lastActivityAt: Timestamp.now(),
+    adminToken,
+  });
+}
+
+/**
+ * Updates multiple player scores at once (bulk score entry)
+ */
+export async function updateAllPlayerScores(
+  gameId: string,
+  adminToken: string,
+  updates: Array<{ playerId: string; newScore: number }>
+): Promise<void> {
+  const game = await getGame(gameId);
+
+  if (!game) {
+    throw new Error('Game not found');
+  }
+
+  if (game.adminToken !== adminToken) {
+    throw new Error('Invalid admin token');
+  }
+
+  // Create a map of updates for quick lookup
+  const updateMap = new Map(updates.map((u) => [u.playerId, u.newScore]));
+
+  // Apply updates to players
+  const updatedPlayers = game.players.map((p) => ({
+    ...p,
+    score: updateMap.has(p.id) ? updateMap.get(p.id)! : p.score,
+  }));
+
+  // Create snapshots for description generation
+  const previousSnapshot = createScoreSnapshot(game.players);
+  const newSnapshot = createScoreSnapshot(updatedPlayers);
+
+  // Find the most notable event from all updated players
+  let description: string | undefined;
+  for (const update of updates) {
+    const player = game.players.find((p) => p.id === update.playerId);
+    if (player) {
+      const eventDescription = generateEventDescription(
+        player.name,
+        player.id,
+        previousSnapshot,
+        newSnapshot,
+        game.players
+      );
+      if (eventDescription) {
+        description = eventDescription;
+        // Prioritize lead changes and dramatic moves
+        if (eventDescription.includes('lead') || eventDescription.includes('first')) {
+          break;
+        }
+      }
+    }
+  }
+
+  // Create history entry for the bulk update
+  const historyEntry: HistoryEntry = {
+    id: nanoid(8),
+    timestamp: Timestamp.now(),
+    action: 'bulk_score',
+    previousValue: previousSnapshot,
+    newValue: newSnapshot,
+    scoreSnapshot: newSnapshot,
+    ...(description && { description }),
   };
 
   const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);

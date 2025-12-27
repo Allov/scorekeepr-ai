@@ -35,6 +35,10 @@ export function trackScoresReset(playerCount: number) {
   trackEvent('scores_reset', { player_count: playerCount });
 }
 
+export function trackBulkScoreUpdate(playerCount: number) {
+  trackEvent('bulk_score_update', { player_count: playerCount });
+}
+
 export function trackUndoAction() {
   trackEvent('undo_action');
 }

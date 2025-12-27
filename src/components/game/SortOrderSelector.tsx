@@ -4,6 +4,7 @@ import './SortOrderSelector.css';
 interface SortOrderSelectorProps {
   value: SortOrder;
   onChange: (sortOrder: SortOrder) => void;
+  onScoreAll?: () => void;
 }
 
 const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
@@ -12,7 +13,7 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
   { value: 'custom', label: 'Custom' },
 ];
 
-export default function SortOrderSelector({ value, onChange }: SortOrderSelectorProps) {
+export default function SortOrderSelector({ value, onChange, onScoreAll }: SortOrderSelectorProps) {
   return (
     <div className="sort-order-selector">
       <label className="sort-order-label">Viewer sort order:</label>
@@ -28,6 +29,15 @@ export default function SortOrderSelector({ value, onChange }: SortOrderSelector
           </button>
         ))}
       </div>
+      {onScoreAll && (
+        <button
+          type="button"
+          className="score-all-action-btn"
+          onClick={onScoreAll}
+        >
+          Score All
+        </button>
+      )}
     </div>
   );
 }

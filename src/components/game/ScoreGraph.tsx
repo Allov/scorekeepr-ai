@@ -65,9 +65,9 @@ export default function ScoreGraph({ players, history, sortOrder }: ScoreGraphPr
 
     points.push({ index: 0, scores: { ...initialScores } });
 
-    // Add each history entry's snapshot
+    // Add each history entry's snapshot for score-related actions
     history.forEach((entry, idx) => {
-      if (entry.action === 'score_change') {
+      if (entry.action === 'score_change' || entry.action === 'bulk_score' || entry.action === 'reset') {
         points.push({
           index: idx + 1,
           scores: { ...entry.scoreSnapshot },

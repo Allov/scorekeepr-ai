@@ -9,6 +9,7 @@ import {
   reorderPlayers,
   undoLastAction,
   resetAllScores,
+  updateAllPlayerScores,
   addPlayer,
   removePlayer,
 } from '../firebase/firestore';
@@ -16,6 +17,7 @@ import {
   trackGameAdminOpened,
   trackScoreUpdated,
   trackScoresReset,
+  trackBulkScoreUpdate,
   trackUndoAction,
   trackPlayerAdded,
   trackPlayerRemoved,
@@ -27,6 +29,7 @@ import {
   trackGameRenamed,
 } from '../firebase/analytics';
 import ConfirmModal from '../components/game/ConfirmModal';
+import { ScoreAllModal } from '../components/game/ScoreAllModal';
 import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
 import GameHeader from '../components/game/GameHeader';
@@ -49,6 +52,7 @@ export default function GameAdminPage() {
   const [isValidAdmin, setIsValidAdmin] = useState<boolean | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showScoreAllModal, setShowScoreAllModal] = useState(false);
 
   // Validate admin token and track page view
   useEffect(() => {
@@ -198,6 +202,33 @@ export default function GameAdminPage() {
     }
   }, [gameId, adminToken, orderedPlayers.length]);
 
+  const handleScoreAllApply = useCallback(async (updates: Array<{ playerId: string; newScore: number }>) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+    setShowScoreAllModal(false);
+
+    // Skip if no changes
+    if (updates.length === 0) return;
+
+    // Apply optimistic updates for each player
+    for (const update of updates) {
+      applyOptimisticUpdate(update.playerId, update.newScore);
+    }
+
+    // Send to server
+    try {
+      await updateAllPlayerScores(gameId, adminToken, updates);
+      trackBulkScoreUpdate(updates.length);
+    } catch (err) {
+      // Rollback all updates on error
+      for (const update of updates) {
+        rollbackUpdate(update.playerId);
+      }
+      setUpdateError(err instanceof Error ? err.message : 'Failed to update scores');
+    }
+  }, [gameId, adminToken, applyOptimisticUpdate, rollbackUpdate]);
+
   const handleAddPlayer = useCallback(async (playerName: string) => {
     if (!gameId || !adminToken) return;
 
@@ -304,6 +335,7 @@ export default function GameAdminPage() {
         <SortOrderSelector
           value={game.sortOrder}
           onChange={handleSortOrderChange}
+          onScoreAll={() => setShowScoreAllModal(true)}
         />
 
         <SortablePlayerList
@@ -331,6 +363,13 @@ export default function GameAdminPage() {
           onConfirm={handleReset}
           onCancel={() => setShowResetConfirm(false)}
           variant="danger"
+        />
+
+        <ScoreAllModal
+          isOpen={showScoreAllModal}
+          players={orderedPlayers}
+          onApply={handleScoreAllApply}
+          onCancel={() => setShowScoreAllModal(false)}
         />
       </div>
     </div>
