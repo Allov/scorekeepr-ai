@@ -3,6 +3,7 @@ import { useGameRealtime } from '../hooks/useGameRealtime';
 import GameHeader from '../components/game/GameHeader';
 import AnimatedPlayerList from '../components/game/AnimatedPlayerList';
 import ScoreGraph from '../components/game/ScoreGraph';
+import HistoryFeed from '../components/game/HistoryFeed';
 import './GamePage.css';
 
 export default function GameViewerPage() {
@@ -59,6 +60,7 @@ export default function GameViewerPage() {
           history={game.history}
           sortOrder={game.sortOrder}
         />
+        <HistoryFeed history={game.history} />
         <footer className="game-footer">
           <span className="viewer-indicator">Viewing live scores</span>
         </footer>

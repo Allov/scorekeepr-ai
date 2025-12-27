@@ -11,6 +11,7 @@ import { nanoid } from 'nanoid';
 import { db } from './config';
 import type { Game, GameData, Player, SortOrder, HistoryEntry } from './types';
 import { generateGameId, generateAdminToken } from '../utils/urlGenerator';
+import { generateEventDescription } from '../utils/historyDescriptions';
 
 const GAMES_COLLECTION = 'games';
 const GAME_TTL_HOURS = 24;
@@ -118,6 +119,19 @@ export async function updatePlayerScore(
     p.id === playerId ? { ...p, score: newScore } : p
   );
 
+  // Create snapshots for description generation
+  const previousSnapshot = createScoreSnapshot(game.players);
+  const newSnapshot = createScoreSnapshot(updatedPlayers);
+
+  // Generate description for notable events
+  const description = generateEventDescription(
+    player.name,
+    playerId,
+    previousSnapshot,
+    newSnapshot,
+    game.players
+  );
+
   // Create history entry
   const historyEntry: HistoryEntry = {
     id: nanoid(8),
@@ -127,7 +141,8 @@ export async function updatePlayerScore(
     playerName: player.name,
     previousValue: previousScore,
     newValue: newScore,
-    scoreSnapshot: createScoreSnapshot(updatedPlayers),
+    scoreSnapshot: newSnapshot,
+    ...(description && { description }),
   };
 
   // Keep history bounded

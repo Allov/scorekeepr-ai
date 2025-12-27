@@ -14,6 +14,8 @@ export interface HistoryEntry {
   newValue: string | number | string[] | Record<string, number>;
   // Snapshot of all player scores at this point in time
   scoreSnapshot: Record<string, number>;
+  // Optional description for notable events (lead changes, big jumps, etc.)
+  description?: string;
 }
 
 export interface Player {
