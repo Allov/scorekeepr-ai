@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import CreateGameForm from '../components/home/CreateGameForm';
-import { createGame } from '../firebase/firestore';
+import { createGame, getRecentActiveGames, type GameSummary } from '../firebase/firestore';
 import { getViewerUrl, getAdminUrl } from '../utils/urlGenerator';
 import './HomePage.css';
 
@@ -12,11 +12,41 @@ interface CreatedGame {
   adminUrl: string;
 }
 
+function formatRelativeTime(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+
+  if (diffMins < 1) return 'just now';
+  if (diffMins === 1) return '1 min ago';
+  if (diffMins < 60) return `${diffMins} mins ago`;
+
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours === 1) return '1 hour ago';
+  return `${diffHours} hours ago`;
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdGame, setCreatedGame] = useState<CreatedGame | null>(null);
+  const [recentGames, setRecentGames] = useState<GameSummary[]>([]);
+  const [loadingRecent, setLoadingRecent] = useState(true);
+
+  useEffect(() => {
+    async function loadRecentGames() {
+      try {
+        const games = await getRecentActiveGames();
+        setRecentGames(games);
+      } catch (err) {
+        console.error('Failed to load recent games:', err);
+      } finally {
+        setLoadingRecent(false);
+      }
+    }
+    loadRecentGames();
+  }, []);
 
   const handleCreateGame = async (gameName: string, playerNames: string[]) => {
     setIsLoading(true);
@@ -137,6 +167,25 @@ export default function HomePage() {
         )}
 
         <CreateGameForm onSubmit={handleCreateGame} isLoading={isLoading} />
+
+        {!loadingRecent && recentGames.length > 0 && (
+          <section className="recent-games">
+            <h2>Recent Games</h2>
+            <p className="recent-games-subtitle">Active in the last hour</p>
+            <ul className="recent-games-list">
+              {recentGames.map((game) => (
+                <li key={game.id} className="recent-game-item">
+                  <Link to={`/game/${game.id}`} className="recent-game-link">
+                    <span className="recent-game-name">{game.name}</span>
+                    <span className="recent-game-meta">
+                      {game.playerCount} player{game.playerCount !== 1 ? 's' : ''} · {formatRelativeTime(game.lastActivityAt)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

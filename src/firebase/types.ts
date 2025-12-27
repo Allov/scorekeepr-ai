@@ -30,6 +30,7 @@ export interface Game {
   adminToken: string;
   createdAt: Timestamp;
   expiresAt: Timestamp;
+  lastActivityAt: Timestamp;
   players: Player[];
   sortOrder: SortOrder;
   history: HistoryEntry[];
@@ -40,6 +41,7 @@ export interface GameData {
   adminToken: string;
   createdAt: Timestamp;
   expiresAt: Timestamp;
+  lastActivityAt: Timestamp;
   players: Player[];
   sortOrder: SortOrder;
   history: HistoryEntry[];

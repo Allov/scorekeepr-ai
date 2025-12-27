@@ -132,3 +132,62 @@
 .new-game-btn:hover {
   color: var(--text-primary);
 }
+
+/* Recent games section */
+.recent-games {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.recent-games h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem 0;
+}
+
+.recent-games-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0 0 1rem 0;
+}
+
+.recent-games-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.recent-game-item {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: background-color 0.2s;
+}
+
+.recent-game-item:hover {
+  background: var(--bg-tertiary, var(--bg-secondary));
+}
+
+.recent-game-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.recent-game-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.recent-game-meta {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}

@@ -5,6 +5,12 @@ import {
   updateDoc,
   onSnapshot,
   Timestamp,
+  collection,
+  query,
+  where,
+  orderBy,
+  limit,
+  getDocs,
 } from 'firebase/firestore';
 import type { Unsubscribe } from 'firebase/firestore';
 import { nanoid } from 'nanoid';
@@ -49,6 +55,7 @@ export async function createGame(
     adminToken,
     createdAt: now,
     expiresAt,
+    lastActivityAt: now,
     players,
     sortOrder: 'high-to-low',
     history: [],
@@ -86,6 +93,7 @@ export async function getGame(gameId: string): Promise<Game | null> {
     ...data,
     sortOrder: data.sortOrder ?? 'high-to-low',
     history: data.history ?? [],
+    lastActivityAt: data.lastActivityAt ?? data.createdAt,
   };
 }
 
@@ -151,6 +159,7 @@ export async function updatePlayerScore(
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: updatedPlayers,
     history: updatedHistory,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 }
@@ -181,6 +190,7 @@ export async function addPlayer(
 
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: [...game.players, newPlayer],
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 
@@ -209,6 +219,7 @@ export async function removePlayer(
 
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: updatedPlayers,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 }
@@ -261,6 +272,7 @@ export async function reorderPlayers(
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: reorderedPlayers,
     history: updatedHistory,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 }
@@ -300,6 +312,7 @@ export async function updateGameName(
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     name: newName,
     history: updatedHistory,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 }
@@ -351,6 +364,7 @@ export async function updatePlayerName(
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: updatedPlayers,
     history: updatedHistory,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 }
@@ -375,6 +389,7 @@ export async function updateSortOrder(
 
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     sortOrder,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 }
@@ -455,6 +470,7 @@ export async function undoLastAction(
     players: updatedPlayers,
     name: updatedName,
     history: updatedHistory,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 
@@ -495,6 +511,7 @@ export async function resetAllScores(
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: updatedPlayers,
     history: updatedHistory,
+    lastActivityAt: Timestamp.now(),
     adminToken,
   });
 }
@@ -529,6 +546,7 @@ export function subscribeToGame(
         ...data,
         sortOrder: data.sortOrder ?? 'high-to-low',
         history: data.history ?? [],
+        lastActivityAt: data.lastActivityAt ?? data.createdAt,
       });
     },
     (error) => {
@@ -536,4 +554,46 @@ export function subscribeToGame(
       onError?.(error);
     }
   );
+}
+
+/**
+ * Summary of a game for display in lists (excludes sensitive data like adminToken)
+ */
+export interface GameSummary {
+  id: string;
+  name: string;
+  playerCount: number;
+  lastActivityAt: Date;
+  createdAt: Date;
+}
+
+/**
+ * Gets recent active games (active within the last hour)
+ * Returns up to 10 games, ordered by most recent activity
+ */
+export async function getRecentActiveGames(): Promise<GameSummary[]> {
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  const now = new Date();
+
+  const gamesRef = collection(db, GAMES_COLLECTION);
+  const q = query(
+    gamesRef,
+    where('lastActivityAt', '>=', Timestamp.fromDate(oneHourAgo)),
+    where('expiresAt', '>', Timestamp.fromDate(now)),
+    orderBy('lastActivityAt', 'desc'),
+    limit(10)
+  );
+
+  const snapshot = await getDocs(q);
+
+  return snapshot.docs.map((doc) => {
+    const data = doc.data() as GameData;
+    return {
+      id: doc.id,
+      name: data.name,
+      playerCount: data.players?.length ?? 0,
+      lastActivityAt: (data.lastActivityAt ?? data.createdAt).toDate(),
+      createdAt: data.createdAt.toDate(),
+    };
+  });
 }
