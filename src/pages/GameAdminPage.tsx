@@ -12,6 +12,20 @@ import {
   addPlayer,
   removePlayer,
 } from '../firebase/firestore';
+import {
+  trackGameAdminOpened,
+  trackScoreUpdated,
+  trackScoresReset,
+  trackUndoAction,
+  trackPlayerAdded,
+  trackPlayerRemoved,
+  trackPlayerRenamed,
+  trackPlayersReordered,
+  trackSortOrderChanged,
+  trackLinkCopied,
+  trackNativeShare,
+  trackGameRenamed,
+} from '../firebase/analytics';
 import ConfirmModal from '../components/game/ConfirmModal';
 import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
@@ -36,20 +50,30 @@ export default function GameAdminPage() {
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-  // Validate admin token
+  // Validate admin token and track page view
   useEffect(() => {
     if (game && adminToken) {
-      setIsValidAdmin(game.adminToken === adminToken);
+      const isValid = game.adminToken === adminToken;
+      setIsValidAdmin(isValid);
+      if (isValid && gameId) {
+        trackGameAdminOpened(gameId);
+      }
     }
-  }, [game, adminToken]);
+  }, [game, adminToken, gameId]);
 
   const handleScoreUpdate = useCallback(async (playerId: string, newScore: number) => {
     if (!gameId || !adminToken) return;
 
     setUpdateError(null);
 
+    // Calculate delta for analytics
+    const player = orderedPlayers.find((p) => p.id === playerId);
+    const oldScore = player?.score ?? 0;
+    const delta = newScore - oldScore;
+
     // Apply optimistic update immediately - UI updates instantly
     applyOptimisticUpdate(playerId, newScore);
+    trackScoreUpdated(delta);
 
     // Send to server in the background (don't await)
     updatePlayerScore(gameId, adminToken, playerId, newScore).catch((err) => {
@@ -57,12 +81,13 @@ export default function GameAdminPage() {
       rollbackUpdate(playerId);
       setUpdateError(err instanceof Error ? err.message : 'Failed to update score');
     });
-  }, [gameId, adminToken, applyOptimisticUpdate, rollbackUpdate]);
+  }, [gameId, adminToken, applyOptimisticUpdate, rollbackUpdate, orderedPlayers]);
 
   const handleReorder = useCallback(async (playerIds: string[]) => {
     if (!gameId || !adminToken) return;
 
     setUpdateError(null);
+    trackPlayersReordered();
 
     // Send reorder to server
     reorderPlayers(gameId, adminToken, playerIds).catch((err) => {
@@ -74,6 +99,7 @@ export default function GameAdminPage() {
     if (!gameId || !adminToken) return;
 
     setUpdateError(null);
+    trackPlayerRenamed();
 
     updatePlayerName(gameId, adminToken, playerId, newName).catch((err) => {
       setUpdateError(err instanceof Error ? err.message : 'Failed to update player name');
@@ -84,6 +110,7 @@ export default function GameAdminPage() {
     if (!gameId || !adminToken) return;
 
     setUpdateError(null);
+    trackGameRenamed();
 
     updateGameName(gameId, adminToken, newName).catch((err) => {
       setUpdateError(err instanceof Error ? err.message : 'Failed to update game name');
@@ -94,6 +121,7 @@ export default function GameAdminPage() {
     if (!gameId || !adminToken) return;
 
     setUpdateError(null);
+    trackSortOrderChanged(sortOrder);
 
     updateSortOrder(gameId, adminToken, sortOrder).catch((err) => {
       setUpdateError(err instanceof Error ? err.message : 'Failed to update sort order');
@@ -103,6 +131,7 @@ export default function GameAdminPage() {
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      trackLinkCopied('viewer');
     } catch {
       const textArea = document.createElement('textarea');
       textArea.value = text;
@@ -110,6 +139,7 @@ export default function GameAdminPage() {
       textArea.select();
       document.execCommand('copy');
       document.body.removeChild(textArea);
+      trackLinkCopied('viewer');
     }
   };
 
@@ -124,6 +154,7 @@ export default function GameAdminPage() {
         text: `Follow the scores for ${game.name}`,
         url: viewerUrl,
       });
+      trackNativeShare('admin');
     } catch (err) {
       // User cancelled or share failed - ignore
       if (err instanceof Error && err.name !== 'AbortError') {
@@ -143,6 +174,8 @@ export default function GameAdminPage() {
       const undoneEntry = await undoLastAction(gameId, adminToken);
       if (!undoneEntry) {
         setUpdateError('Nothing to undo');
+      } else {
+        trackUndoAction();
       }
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to undo');
@@ -159,10 +192,11 @@ export default function GameAdminPage() {
 
     try {
       await resetAllScores(gameId, adminToken);
+      trackScoresReset(orderedPlayers.length);
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to reset scores');
     }
-  }, [gameId, adminToken]);
+  }, [gameId, adminToken, orderedPlayers.length]);
 
   const handleAddPlayer = useCallback(async (playerName: string) => {
     if (!gameId || !adminToken) return;
@@ -171,6 +205,7 @@ export default function GameAdminPage() {
 
     try {
       await addPlayer(gameId, adminToken, playerName);
+      trackPlayerAdded();
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to add player');
     }
@@ -183,6 +218,7 @@ export default function GameAdminPage() {
 
     try {
       await removePlayer(gameId, adminToken, playerId);
+      trackPlayerRemoved();
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to remove player');
     }

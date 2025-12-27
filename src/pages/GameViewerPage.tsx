@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useGameRealtime } from '../hooks/useGameRealtime';
+import { trackGameViewed, trackLinkCopied, trackNativeShare } from '../firebase/analytics';
 import GameHeader from '../components/game/GameHeader';
 import AnimatedPlayerList from '../components/game/AnimatedPlayerList';
 import ScoreGraph from '../components/game/ScoreGraph';
@@ -9,13 +11,23 @@ import './GamePage.css';
 export default function GameViewerPage() {
   const { gameId } = useParams<{ gameId: string }>();
   const { game, sortedPlayers, loading, error } = useGameRealtime(gameId);
+  const hasTrackedView = useRef(false);
 
   const viewerUrl = gameId ? `${window.location.origin}/game/${gameId}` : '';
   const canShare = typeof navigator.share === 'function';
 
+  // Track page view once when game loads
+  useEffect(() => {
+    if (game && gameId && !hasTrackedView.current) {
+      trackGameViewed(gameId);
+      hasTrackedView.current = true;
+    }
+  }, [game, gameId]);
+
   const handleQuickCopy = async () => {
     try {
       await navigator.clipboard.writeText(viewerUrl);
+      trackLinkCopied('viewer');
     } catch (err) {
       console.error('Failed to copy:', err);
     }
@@ -29,6 +41,7 @@ export default function GameViewerPage() {
           text: `Follow the scores for ${game.name}`,
           url: viewerUrl,
         });
+        trackNativeShare('viewer');
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           console.error('Share failed:', err);

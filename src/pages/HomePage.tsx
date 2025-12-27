@@ -3,6 +3,12 @@ import { useNavigate, Link } from 'react-router-dom';
 import CreateGameForm from '../components/home/CreateGameForm';
 import { createGame, getRecentActiveGames, type GameSummary } from '../firebase/firestore';
 import { getViewerUrl, getAdminUrl } from '../utils/urlGenerator';
+import {
+  trackGameCreated,
+  trackLinkCopied,
+  trackRecentGameClicked,
+  trackCreateAnotherGame,
+} from '../firebase/analytics';
 import './HomePage.css';
 
 interface CreatedGame {
@@ -63,6 +69,7 @@ export default function HomePage() {
         viewerUrl,
         adminUrl,
       });
+      trackGameCreated(playerNames.length);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create game');
     } finally {
@@ -70,10 +77,10 @@ export default function HomePage() {
     }
   };
 
-  const copyToClipboard = async (text: string) => {
+  const copyToClipboard = async (text: string, linkType: 'viewer' | 'admin') => {
     try {
       await navigator.clipboard.writeText(text);
-      // Could add toast notification here
+      trackLinkCopied(linkType);
     } catch {
       // Fallback for older browsers
       const textArea = document.createElement('textarea');
@@ -82,6 +89,7 @@ export default function HomePage() {
       textArea.select();
       document.execCommand('copy');
       document.body.removeChild(textArea);
+      trackLinkCopied(linkType);
     }
   };
 
@@ -110,7 +118,7 @@ export default function HomePage() {
                 />
                 <button
                   className="copy-btn"
-                  onClick={() => copyToClipboard(createdGame.viewerUrl)}
+                  onClick={() => copyToClipboard(createdGame.viewerUrl, 'viewer')}
                 >
                   Copy
                 </button>
@@ -129,7 +137,7 @@ export default function HomePage() {
                 />
                 <button
                   className="copy-btn"
-                  onClick={() => copyToClipboard(createdGame.adminUrl)}
+                  onClick={() => copyToClipboard(createdGame.adminUrl, 'admin')}
                 >
                   Copy
                 </button>
@@ -142,7 +150,10 @@ export default function HomePage() {
 
             <button
               className="new-game-btn"
-              onClick={() => setCreatedGame(null)}
+              onClick={() => {
+                setCreatedGame(null);
+                trackCreateAnotherGame();
+              }}
             >
               Create Another Game
             </button>
@@ -175,7 +186,7 @@ export default function HomePage() {
             <ul className="recent-games-list">
               {recentGames.map((game) => (
                 <li key={game.id} className="recent-game-item">
-                  <Link to={`/game/${game.id}`} className="recent-game-link">
+                  <Link to={`/game/${game.id}`} className="recent-game-link" onClick={() => trackRecentGameClicked()}>
                     <span className="recent-game-name">{game.name}</span>
                     <span className="recent-game-meta">
                       {game.playerCount} player{game.playerCount !== 1 ? 's' : ''} · {formatRelativeTime(game.lastActivityAt)}
