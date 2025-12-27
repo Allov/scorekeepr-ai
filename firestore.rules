@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/{gameId} {
+      // Anyone can read games (viewer mode)
+      allow read: if true;
+
+      // Anyone can create games (no auth required)
+      allow create: if request.resource.data.keys().hasAll(['name', 'adminToken', 'createdAt', 'expiresAt', 'players'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.adminToken is string
+                    && request.resource.data.adminToken.size() >= 20
+                    && request.resource.data.players is list
+                    && request.resource.data.players.size() >= 2;
+
+      // Updates require matching adminToken
+      allow update: if request.resource.data.adminToken == resource.data.adminToken
+                    && request.resource.data.name == resource.data.name
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.expiresAt == resource.data.expiresAt;
+
+      // No direct deletes (TTL handles cleanup)
+      allow delete: if false;
+    }
+  }
+}

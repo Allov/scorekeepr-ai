@@ -1,0 +1,99 @@
+.player-card {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.3s ease;
+}
+
+.player-card.flash {
+  animation: score-flash 0.6s ease-in-out;
+}
+
+@keyframes score-flash {
+  0% {
+    background-color: var(--bg-secondary);
+  }
+  50% {
+    background-color: var(--success-bg);
+  }
+  100% {
+    background-color: var(--bg-secondary);
+  }
+}
+
+.player-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-size: 1.5rem;
+}
+
+.rank-number {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.player-name {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-score {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 80px;
+}
+
+.player-score.editable {
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  margin: -0.5rem -0.75rem;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.player-score.editable:hover {
+  background: var(--bg-tertiary);
+}
+
+.player-score.updating {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.score-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Admin mode indicator */
+.player-card.admin .player-score.editable::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.player-card.admin .player-score.editable:hover::after {
+  opacity: 1;
+}
