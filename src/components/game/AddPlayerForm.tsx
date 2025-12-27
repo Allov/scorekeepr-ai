@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import type { FocusEvent } from 'react';
+import type { FocusEvent, KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import TextInput from '../ui/TextInput';
@@ -45,6 +45,13 @@ export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
     scrollInputIntoView(e.target);
   };
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      setName('');
+      setIsExpanded(false);
+    }
+  };
+
   return (
     <form className="add-player-form" onSubmit={handleSubmit}>
       <TextInput
@@ -53,6 +60,7 @@ export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
         value={name}
         onChange={setName}
         onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
         placeholder={t('addPlayer.playerNamePlaceholder')}
         className="add-player-input"
         autoFocus

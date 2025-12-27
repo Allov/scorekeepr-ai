@@ -19,6 +19,7 @@ export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: 
   const [honeypot, setHoneypot] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const addPlayerInputRef = useRef<HTMLInputElement>(null);
+  const playerInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -67,6 +68,18 @@ export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: 
     scrollInputIntoView(e.target);
   };
 
+  const handlePlayerKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      // Move to next player input, or add player input if at the end
+      if (index < playerNames.length - 1) {
+        playerInputRefs.current[index + 1]?.focus();
+      } else if (canAddPlayer) {
+        addPlayerInputRef.current?.focus();
+      }
+    }
+  };
+
   const validPlayerCount = playerNames.filter((name) => name.trim() !== '').length;
   const canSubmit = gameName.trim() && validPlayerCount >= 2 && termsAccepted && !isLoading;
   const canAddPlayer = playerNames[0]?.trim() && playerNames[1]?.trim();
@@ -107,10 +120,12 @@ export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: 
           {playerNames.map((name, index) => (
             <div key={index} className="player-input-row">
               <TextInput
+                ref={(el) => { playerInputRefs.current[index] = el; }}
                 type="text"
                 value={name}
                 onChange={(value) => updatePlayerName(index, value)}
                 onFocus={handleFocus}
+                onKeyDown={(e) => handlePlayerKeyDown(e, index)}
                 placeholder={t('createGame.playerPlaceholder', { number: index + 1 })}
                 autoComplete="off"
                 disabled={isLoading}

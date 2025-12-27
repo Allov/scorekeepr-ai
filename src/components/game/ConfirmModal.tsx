@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import './ConfirmModal.css';
 
 interface ConfirmModalProps {
@@ -21,6 +22,24 @@ export default function ConfirmModal({
   onCancel,
   variant = 'default',
 }: ConfirmModalProps) {
+  const confirmButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    // Focus confirm button when modal opens
+    confirmButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCancel();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onCancel]);
+
   if (!isOpen) return null;
 
   return (
@@ -37,6 +56,7 @@ export default function ConfirmModal({
             {cancelLabel}
           </button>
           <button
+            ref={confirmButtonRef}
             type="button"
             className={`confirm-modal-btn confirm ${variant}`}
             onClick={onConfirm}

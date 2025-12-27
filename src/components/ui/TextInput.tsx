@@ -49,6 +49,7 @@ const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
           <button
             type="button"
             className="text-input-clear"
+            tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={handleClear}
             aria-label={t('common.clear')}
