@@ -8,17 +8,26 @@ import './CreateGameForm.css';
 interface CreateGameFormProps {
   onSubmit: (gameName: string, playerNames: string[]) => Promise<void>;
   isLoading: boolean;
+  onSpamDetected?: () => void;
 }
 
-export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormProps) {
+export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: CreateGameFormProps) {
   const { t } = useTranslation();
   const [gameName, setGameName] = useState('');
   const [playerNames, setPlayerNames] = useState<string[]>(['', '']);
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const addPlayerInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    // Honeypot check - if filled, it's likely a bot
+    if (honeypot) {
+      onSpamDetected?.();
+      return;
+    }
+
     const validPlayers = playerNames.filter((name) => name.trim() !== '');
     if (gameName.trim() && validPlayers.length >= 2) {
       await onSubmit(gameName.trim(), validPlayers.map((n) => n.trim()));
@@ -74,6 +83,20 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
           placeholder={t('createGame.gameNamePlaceholder')}
           autoComplete="off"
           disabled={isLoading}
+        />
+      </div>
+
+      {/* Honeypot field - hidden from users, visible to bots */}
+      <div className="form-group honeypot-field" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input
+          type="text"
+          id="website"
+          name="website"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
         />
       </div>
 
