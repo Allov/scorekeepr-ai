@@ -122,7 +122,9 @@ export default function PlayerCard({
             onCancel={handleScoreCancel}
           />
         ) : (
-          <span className="score-value">{player.score}</span>
+          <span className={`score-value ${player.score > 0 ? 'positive' : player.score < 0 ? 'negative' : ''}`}>
+            {player.score}
+          </span>
         )}
       </div>
     </div>

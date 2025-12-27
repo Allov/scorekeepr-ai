@@ -40,12 +40,17 @@
   border: 2px solid var(--border-color);
   border-radius: 8px;
   color: var(--text-primary);
-  font-size: 0.875rem;
+  font-size: 1.125rem;
+  font-family: inherit;
 }
 
 .add-player-input:focus {
   outline: none;
   border-color: var(--primary-color);
+}
+
+.add-player-input::placeholder {
+  color: var(--text-muted);
 }
 
 .add-player-submit,

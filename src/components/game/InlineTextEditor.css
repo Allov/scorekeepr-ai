@@ -5,11 +5,15 @@
   color: var(--text-primary);
   background: var(--bg-primary);
   border: 2px solid var(--primary-color);
-  border-radius: 4px;
-  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
   outline: none;
   width: 100%;
   box-sizing: border-box;
+}
+
+.inline-text-editor:focus {
+  box-shadow: 0 0 0 3px var(--primary-color-alpha);
 }
 
 .inline-text-editor::placeholder {

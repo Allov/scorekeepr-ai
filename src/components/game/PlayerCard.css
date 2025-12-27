@@ -67,6 +67,13 @@
   background: var(--bg-tertiary);
 }
 
+/* Remove padding/margin when editing to avoid double spacing */
+.player-name.editable:has(.inline-text-editor) {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+
 .player-name-editor {
   font-size: 1.125rem;
   font-weight: 500;
@@ -136,6 +143,14 @@
   font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+.score-value.positive {
+  color: var(--success-color);
+}
+
+.score-value.negative {
+  color: var(--danger-color);
 }
 
 /* Admin mode indicator */

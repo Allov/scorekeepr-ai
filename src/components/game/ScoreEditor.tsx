@@ -68,7 +68,7 @@ export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreE
         <input
           ref={inputRef}
           type="text"
-          inputMode="text"
+          inputMode="numeric"
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
