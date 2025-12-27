@@ -13,9 +13,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
-// Connect to emulator in development
+// Connect to emulator in development (use current hostname for LAN access)
 if (import.meta.env.DEV) {
-  connectFirestoreEmulator(db, 'localhost', 8080);
+  connectFirestoreEmulator(db, window.location.hostname, 8080);
 }
 
 export default app;

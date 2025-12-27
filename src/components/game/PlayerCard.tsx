@@ -68,9 +68,11 @@ export default function PlayerCard({
 
   return (
     <div className={`player-card ${hasFlash ? 'flash' : ''} ${isAdmin ? 'admin' : ''} ${isPending ? 'pending' : ''}`}>
-      <div className="player-rank">
-        {rankEmoji || <span className="rank-number">{rank}</span>}
-      </div>
+      {!isAdmin && (
+        <div className="player-rank">
+          {rankEmoji || <span className="rank-number">{rank}</span>}
+        </div>
+      )}
 
       <div className="player-name">{player.name}</div>
 

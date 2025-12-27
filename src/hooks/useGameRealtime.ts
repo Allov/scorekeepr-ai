@@ -10,7 +10,10 @@ interface PendingUpdate {
 
 interface UseGameRealtimeResult {
   game: Game | null;
+  /** Players sorted by score (highest first) - for viewer display */
   sortedPlayers: Game['players'];
+  /** Players in their stored order - for admin drag-and-drop */
+  orderedPlayers: Game['players'];
   loading: boolean;
   error: Error | null;
   pendingUpdates: Map<string, PendingUpdate>;
@@ -129,9 +132,16 @@ export function useGameRealtime(gameId: string | undefined): UseGameRealtimeResu
     return [...game.players].sort((a, b) => b.score - a.score);
   }, [game]);
 
+  // Players in their stored order (for admin drag-and-drop)
+  const orderedPlayers = useMemo(() => {
+    if (!game) return [];
+    return game.players;
+  }, [game]);
+
   return {
     game,
     sortedPlayers,
+    orderedPlayers,
     loading,
     error,
     pendingUpdates,

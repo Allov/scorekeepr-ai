@@ -1,17 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useGameRealtime } from '../hooks/useGameRealtime';
-import { updatePlayerScore } from '../firebase/firestore';
+import { updatePlayerScore, reorderPlayers } from '../firebase/firestore';
 import { getViewerUrl } from '../utils/urlGenerator';
 import GameHeader from '../components/game/GameHeader';
-import PlayerList from '../components/game/PlayerList';
+import SortablePlayerList from '../components/game/SortablePlayerList';
 import './GamePage.css';
 
 export default function GameAdminPage() {
   const { gameId, adminToken } = useParams<{ gameId: string; adminToken: string }>();
   const {
     game,
-    sortedPlayers,
+    orderedPlayers,
     loading,
     error,
     pendingUpdates,
@@ -43,6 +43,17 @@ export default function GameAdminPage() {
       setUpdateError(err instanceof Error ? err.message : 'Failed to update score');
     });
   }, [gameId, adminToken, applyOptimisticUpdate, rollbackUpdate]);
+
+  const handleReorder = useCallback(async (playerIds: string[]) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    // Send reorder to server
+    reorderPlayers(gameId, adminToken, playerIds).catch((err) => {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to reorder players');
+    });
+  }, [gameId, adminToken]);
 
   const copyToClipboard = async (text: string) => {
     try {
@@ -124,10 +135,10 @@ export default function GameAdminPage() {
           </div>
         )}
 
-        <PlayerList
-          players={sortedPlayers}
-          isAdmin={true}
+        <SortablePlayerList
+          players={orderedPlayers}
           onScoreUpdate={handleScoreUpdate}
+          onReorder={handleReorder}
           pendingPlayerIds={new Set(pendingUpdates.keys())}
         />
 
@@ -151,7 +162,7 @@ export default function GameAdminPage() {
 
         <footer className="admin-footer">
           <span className="admin-indicator">Admin mode</span>
-          <span className="edit-hint">Tap any score to edit</span>
+          <span className="edit-hint">Drag to reorder, tap score to edit</span>
         </footer>
       </div>
     </div>

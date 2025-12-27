@@ -1,0 +1,47 @@
+.sortable-player-card {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.sortable-player-card.dragging {
+  opacity: 0.8;
+  z-index: 100;
+}
+
+.sortable-player-card.dragging .sortable-card-content {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  padding: 0 4px;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+  border-radius: 8px 0 0 8px;
+  background: var(--bg-tertiary);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.drag-handle:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.sortable-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.sortable-card-content .player-card {
+  border-radius: 0 12px 12px 0;
+}

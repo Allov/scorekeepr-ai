@@ -160,6 +160,43 @@ export async function removePlayer(
 }
 
 /**
+ * Reorders players in the game (admin only)
+ */
+export async function reorderPlayers(
+  gameId: string,
+  adminToken: string,
+  playerIds: string[]
+): Promise<void> {
+  const game = await getGame(gameId);
+
+  if (!game) {
+    throw new Error('Game not found');
+  }
+
+  if (game.adminToken !== adminToken) {
+    throw new Error('Invalid admin token');
+  }
+
+  // Create a map for quick lookup
+  const playerMap = new Map(game.players.map((p) => [p.id, p]));
+
+  // Reorder players based on the new order of IDs
+  const reorderedPlayers = playerIds
+    .map((id) => playerMap.get(id))
+    .filter((p): p is Player => p !== undefined);
+
+  // Ensure all players are accounted for
+  if (reorderedPlayers.length !== game.players.length) {
+    throw new Error('Invalid player order');
+  }
+
+  await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
+    players: reorderedPlayers,
+    adminToken,
+  });
+}
+
+/**
  * Subscribes to real-time updates for a game
  */
 export function subscribeToGame(
