@@ -1,17 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useGameRealtime } from '../hooks/useGameRealtime';
+import { useToast } from '../hooks/useToast';
 import { trackGameViewed, trackLinkCopied, trackNativeShare } from '../firebase/analytics';
 import GameHeader from '../components/game/GameHeader';
 import AnimatedPlayerList from '../components/game/AnimatedPlayerList';
 import ScoreGraph from '../components/game/ScoreGraph';
 import HistoryFeed from '../components/game/HistoryFeed';
+import Toast from '../components/Toast';
 import './GamePage.css';
 
 export default function GameViewerPage() {
   const { gameId } = useParams<{ gameId: string }>();
   const { game, sortedPlayers, loading, error } = useGameRealtime(gameId);
   const hasTrackedView = useRef(false);
+  const { message: toastMessage, isVisible: toastVisible, showToast, hideToast } = useToast();
 
   const viewerUrl = gameId ? `${window.location.origin}/game/${gameId}` : '';
   const canShare = typeof navigator.share === 'function';
@@ -28,6 +31,7 @@ export default function GameViewerPage() {
     try {
       await navigator.clipboard.writeText(viewerUrl);
       trackLinkCopied('viewer');
+      showToast('Link copied');
     } catch (err) {
       console.error('Failed to copy:', err);
     }
@@ -109,6 +113,8 @@ export default function GameViewerPage() {
         <footer className="game-footer">
           <span className="viewer-indicator">Viewing live scores</span>
         </footer>
+
+        <Toast message={toastMessage} isVisible={toastVisible} onHide={hideToast} />
       </div>
     </div>
   );

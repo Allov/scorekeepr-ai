@@ -30,6 +30,8 @@ import {
 } from '../firebase/analytics';
 import ConfirmModal from '../components/game/ConfirmModal';
 import { ScoreAllModal } from '../components/game/ScoreAllModal';
+import Toast from '../components/Toast';
+import { useToast } from '../hooks/useToast';
 import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
 import GameHeader from '../components/game/GameHeader';
@@ -53,6 +55,7 @@ export default function GameAdminPage() {
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showScoreAllModal, setShowScoreAllModal] = useState(false);
+  const { message: toastMessage, isVisible: toastVisible, showToast, hideToast } = useToast();
 
   // Validate admin token and track page view
   useEffect(() => {
@@ -136,6 +139,7 @@ export default function GameAdminPage() {
     try {
       await navigator.clipboard.writeText(text);
       trackLinkCopied('viewer');
+      showToast('Link copied');
     } catch {
       const textArea = document.createElement('textarea');
       textArea.value = text;
@@ -144,6 +148,7 @@ export default function GameAdminPage() {
       document.execCommand('copy');
       document.body.removeChild(textArea);
       trackLinkCopied('viewer');
+      showToast('Link copied');
     }
   };
 
@@ -180,11 +185,12 @@ export default function GameAdminPage() {
         setUpdateError('Nothing to undo');
       } else {
         trackUndoAction();
+        showToast('Action undone');
       }
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to undo');
     }
-  }, [gameId, adminToken]);
+  }, [gameId, adminToken, showToast]);
 
   const canUndo = game?.history && game.history.length > 0;
 
@@ -197,10 +203,11 @@ export default function GameAdminPage() {
     try {
       await resetAllScores(gameId, adminToken);
       trackScoresReset(orderedPlayers.length);
+      showToast('Scores reset');
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to reset scores');
     }
-  }, [gameId, adminToken, orderedPlayers.length]);
+  }, [gameId, adminToken, orderedPlayers.length, showToast]);
 
   const handleScoreAllApply = useCallback(async (updates: Array<{ playerId: string; newScore: number }>) => {
     if (!gameId || !adminToken) return;
@@ -370,6 +377,8 @@ export default function GameAdminPage() {
           onApply={handleScoreAllApply}
           onCancel={() => setShowScoreAllModal(false)}
         />
+
+        <Toast message={toastMessage} isVisible={toastVisible} onHide={hideToast} />
       </div>
     </div>
   );
