@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import type { FormEvent, KeyboardEvent } from 'react';
+import { useState, useRef } from 'react';
+import type { FormEvent, KeyboardEvent, FocusEvent } from 'react';
+import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import './CreateGameForm.css';
 
 interface CreateGameFormProps {
@@ -11,6 +12,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
   const [gameName, setGameName] = useState('');
   const [playerNames, setPlayerNames] = useState<string[]>(['', '']);
   const [newPlayerName, setNewPlayerName] = useState('');
+  const addPlayerInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -36,6 +38,8 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
     if (newPlayerName.trim()) {
       setPlayerNames([...playerNames, newPlayerName.trim()]);
       setNewPlayerName('');
+      // Focus back on input for quick consecutive additions
+      addPlayerInputRef.current?.focus();
     }
   };
 
@@ -44,6 +48,10 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
       e.preventDefault();
       addPlayer();
     }
+  };
+
+  const handleFocus = (e: FocusEvent<HTMLInputElement>) => {
+    scrollInputIntoView(e.target);
   };
 
   const validPlayerCount = playerNames.filter((name) => name.trim() !== '').length;
@@ -58,6 +66,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
           type="text"
           value={gameName}
           onChange={(e) => setGameName(e.target.value)}
+          onFocus={handleFocus}
           placeholder="e.g., Friday Night Dutch"
           autoComplete="off"
           disabled={isLoading}
@@ -73,6 +82,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
                 type="text"
                 value={name}
                 onChange={(e) => updatePlayerName(index, e.target.value)}
+                onFocus={handleFocus}
                 placeholder={`Player ${index + 1}`}
                 autoComplete="off"
                 disabled={isLoading}
@@ -94,9 +104,11 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
 
         <div className="add-player-row">
           <input
+            ref={addPlayerInputRef}
             type="text"
             value={newPlayerName}
             onChange={(e) => setNewPlayerName(e.target.value)}
+            onFocus={handleFocus}
             onKeyDown={handleNewPlayerKeyDown}
             placeholder="Add another player..."
             autoComplete="off"

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import type { FocusEvent } from 'react';
+import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import './AddPlayerForm.css';
 
 interface AddPlayerFormProps {
@@ -35,12 +37,17 @@ export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
     );
   }
 
+  const handleFocus = (e: FocusEvent<HTMLInputElement>) => {
+    scrollInputIntoView(e.target);
+  };
+
   return (
     <form className="add-player-form" onSubmit={handleSubmit}>
       <input
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
+        onFocus={handleFocus}
         placeholder="Player name"
         className="add-player-input"
         autoFocus

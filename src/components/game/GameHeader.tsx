@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { KeyboardEvent, FocusEvent } from 'react';
+import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import './GameHeader.css';
 
 interface GameHeaderProps {
@@ -49,6 +50,10 @@ export default function GameHeader({
     }
   };
 
+  const handleNameFocus = (e: FocusEvent<HTMLInputElement>) => {
+    scrollInputIntoView(e.target);
+  };
+
   return (
     <header className="game-header">
       <div className="game-header-content">
@@ -59,6 +64,7 @@ export default function GameHeader({
             onChange={(e) => setNameValue(e.target.value)}
             onBlur={handleNameBlur}
             onKeyDown={handleNameKeyDown}
+            onFocus={handleNameFocus}
             className="game-name-input"
             placeholder="Game name"
           />

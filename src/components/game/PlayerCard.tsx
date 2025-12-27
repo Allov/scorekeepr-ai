@@ -3,6 +3,7 @@ import type { Player } from '../../firebase/types';
 import type { KeyboardEvent, FocusEvent } from 'react';
 import { useAnimatedValue } from '../../hooks/useAnimatedValue';
 import { parseScoreInput, isValidScoreInput } from '../../utils/scoreParser';
+import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import './PlayerCard.css';
 
 interface PlayerCardProps {
@@ -92,8 +93,13 @@ export default function PlayerCard({
     }
   };
 
+  const handleNameFocus = (e: FocusEvent<HTMLInputElement>) => {
+    scrollInputIntoView(e.target);
+  };
+
   const handleScoreFocus = (e: FocusEvent<HTMLInputElement>) => {
     e.target.select();
+    scrollInputIntoView(e.target);
   };
 
   const getRankEmoji = (rank: number) => {
@@ -128,6 +134,7 @@ export default function PlayerCard({
             onChange={(e) => setNameValue(e.target.value)}
             onBlur={handleNameBlur}
             onKeyDown={handleNameKeyDown}
+            onFocus={handleNameFocus}
             className="player-name-input"
             disabled={isPending}
           />

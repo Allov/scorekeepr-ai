@@ -350,8 +350,7 @@ export default function GameAdminPage() {
         <AddPlayerForm onAdd={handleAddPlayer} />
 
         <footer className="admin-footer">
-          <span className="admin-indicator">Admin mode</span>
-          <span className="edit-hint">Drag to reorder, tap to edit names and scores</span>
+          <span className="edit-hint">Drag to reorder or remove players</span>
         </footer>
 
         <ConfirmModal

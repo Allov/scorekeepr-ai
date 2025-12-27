@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Player } from '../../firebase/types';
 import { parseScoreInput, isValidScoreInput } from '../../utils/scoreParser';
 import './ScoreAllModal.css';
@@ -11,111 +11,131 @@ interface ScoreAllModalProps {
 }
 
 export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllModalProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [inputs, setInputs] = useState<Record<string, string>>({});
-  const firstInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Reset inputs when modal opens
+  // Reset when modal opens
   useEffect(() => {
     if (isOpen) {
+      setCurrentIndex(0);
       setInputs({});
-      // Focus first input after modal opens
-      setTimeout(() => firstInputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [isOpen]);
 
-  const handleInputChange = useCallback((playerId: string, value: string) => {
-    setInputs((prev) => ({ ...prev, [playerId]: value }));
-  }, []);
+  // Focus input when player changes
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }, 50);
+    }
+  }, [currentIndex, isOpen]);
+
+  const currentPlayer = players[currentIndex];
+  const isFirst = currentIndex === 0;
+  const isLast = currentIndex === players.length - 1;
 
   const getNewScore = useCallback((player: Player): number => {
     const input = inputs[player.id] || '';
     if (input.trim() === '') {
-      return player.score; // No change
+      return player.score;
     }
     const parsed = parseScoreInput(input, player.score);
     return parsed !== null ? parsed : player.score;
   }, [inputs]);
 
-  const isInputValid = useCallback((player: Player): boolean => {
-    const input = inputs[player.id] || '';
-    if (input.trim() === '') {
-      return true; // Empty is valid (no change)
-    }
+  const isCurrentInputValid = useCallback((): boolean => {
+    if (!currentPlayer) return true;
+    const input = inputs[currentPlayer.id] || '';
+    if (input.trim() === '') return true;
     return isValidScoreInput(input);
-  }, [inputs]);
+  }, [currentPlayer, inputs]);
 
-  const handleApply = useCallback(() => {
-    // Collect all updates (only players with actual changes)
+  const handleInputChange = (value: string) => {
+    if (!currentPlayer) return;
+    setInputs((prev) => ({ ...prev, [currentPlayer.id]: value }));
+  };
+
+  const goToNext = () => {
+    if (!isLast) {
+      setCurrentIndex((i) => i + 1);
+    }
+  };
+
+  const goToPrevious = () => {
+    if (!isFirst) {
+      setCurrentIndex((i) => i - 1);
+    }
+  };
+
+  // Prevent buttons from stealing focus from the input
+  const preventFocusLoss = (e: React.MouseEvent) => {
+    e.preventDefault();
+  };
+
+  const handleFinish = () => {
     const updates: Array<{ playerId: string; newScore: number }> = [];
-
     for (const player of players) {
       const newScore = getNewScore(player);
       if (newScore !== player.score) {
         updates.push({ playerId: player.id, newScore });
       }
     }
-
     onApply(updates);
-  }, [players, getNewScore, onApply]);
+  };
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent, index: number) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      // Move to next input or apply if last
-      const nextInput = document.querySelector<HTMLInputElement>(
-        `.score-all-row:nth-child(${index + 2}) .score-all-input`
-      );
-      if (nextInput) {
-        nextInput.focus();
+      if (isLast) {
+        handleFinish();
       } else {
-        handleApply();
+        goToNext();
       }
     } else if (e.key === 'Escape') {
       onCancel();
     }
-  }, [handleApply, onCancel]);
+  };
 
-  // Check if any input is invalid
-  const hasInvalidInput = players.some((player) => !isInputValid(player));
+  if (!isOpen || !currentPlayer) return null;
 
-  // Check if there are any changes
-  const hasChanges = players.some((player) => getNewScore(player) !== player.score);
+  const currentInput = inputs[currentPlayer.id] || '';
+  const newScore = getNewScore(currentPlayer);
+  const hasChange = newScore !== currentPlayer.score;
+  const isValid = isCurrentInputValid();
 
-  if (!isOpen) return null;
+  // Count total changes made
+  const changesCount = players.filter((p) => getNewScore(p) !== p.score).length;
 
   return (
     <div className="score-all-overlay" onClick={onCancel}>
       <div className="score-all-modal" onClick={(e) => e.stopPropagation()}>
-        <h2 className="score-all-title">Update All Scores</h2>
+        <div className="score-all-progress">
+          {currentIndex + 1} / {players.length}
+        </div>
 
-        <div className="score-all-list">
-          {players.map((player, index) => {
-            const input = inputs[player.id] || '';
-            const newScore = getNewScore(player);
-            const isValid = isInputValid(player);
-            const hasChange = newScore !== player.score;
+        <div className="score-all-player">
+          <h2 className="score-all-name">{currentPlayer.name}</h2>
+          <div className="score-all-current-score">{currentPlayer.score}</div>
+        </div>
 
-            return (
-              <div key={player.id} className="score-all-row">
-                <span className="score-all-name">{player.name}</span>
-                <span className="score-all-current">{player.score}</span>
-                <span className="score-all-arrow">→</span>
-                <span className={`score-all-new ${hasChange ? 'changed' : ''} ${!isValid ? 'invalid' : ''}`}>
-                  {isValid ? newScore : '?'}
-                </span>
-                <input
-                  ref={index === 0 ? firstInputRef : undefined}
-                  type="text"
-                  inputMode="numeric"
-                  className={`score-all-input ${!isValid ? 'invalid' : ''}`}
-                  value={input}
-                  onChange={(e) => handleInputChange(player.id, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(e, index)}
-                  placeholder="0"
-                />
-              </div>
-            );
-          })}
+        <div className="score-all-input-section">
+          <input
+            ref={inputRef}
+            type="text"
+            inputMode="numeric"
+            className={`score-all-input ${!isValid ? 'invalid' : ''}`}
+            value={currentInput}
+            onChange={(e) => handleInputChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="+10, -5, 42..."
+          />
+          <div className={`score-all-preview ${hasChange ? 'changed' : ''} ${!isValid ? 'invalid' : ''}`}>
+            {!isValid ? 'Invalid' : `→ ${newScore}`}
+          </div>
         </div>
 
         <div className="score-all-actions">
@@ -126,14 +146,39 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
           >
             Cancel
           </button>
-          <button
-            type="button"
-            className="score-all-btn apply"
-            onClick={handleApply}
-            disabled={hasInvalidInput || !hasChanges}
-          >
-            Apply
-          </button>
+
+          <div className="score-all-nav">
+            <button
+              type="button"
+              className="score-all-btn nav"
+              onClick={goToPrevious}
+              onMouseDown={preventFocusLoss}
+              disabled={isFirst}
+            >
+              ← Prev
+            </button>
+            {isLast ? (
+              <button
+                type="button"
+                className="score-all-btn finish"
+                onClick={handleFinish}
+                onMouseDown={preventFocusLoss}
+                disabled={!isValid}
+              >
+                Finish{changesCount > 0 ? ` (${changesCount})` : ''}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="score-all-btn nav"
+                onClick={goToNext}
+                onMouseDown={preventFocusLoss}
+                disabled={!isValid}
+              >
+                Next →
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
