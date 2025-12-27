@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
-import { getAnalytics, isSupported } from 'firebase/analytics';
+import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'demo-api-key',
@@ -15,10 +15,18 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
-// Initialize Analytics (only in production and if supported)
-export const analytics = await isSupported().then((supported) =>
-  supported && !import.meta.env.DEV ? getAnalytics(app) : null
-);
+// Analytics is initialized only after user consent
+export let analytics: Analytics | null = null;
+
+export async function enableAnalytics(): Promise<void> {
+  if (analytics) return; // Already initialized
+  if (import.meta.env.DEV) return; // Skip in development
+
+  const supported = await isSupported();
+  if (supported) {
+    analytics = getAnalytics(app);
+  }
+}
 
 // Connect to emulator in development (use current hostname for LAN access)
 if (import.meta.env.DEV) {

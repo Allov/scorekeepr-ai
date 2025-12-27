@@ -1,0 +1,103 @@
+.consent-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #1a1a1a;
+  border-top: 1px solid #333;
+  padding: 1rem;
+  z-index: 1000;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.consent-content {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  text-align: center;
+}
+
+.consent-content p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.consent-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.consent-btn {
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.consent-btn:hover {
+  opacity: 0.9;
+}
+
+.consent-btn:active {
+  transform: scale(0.98);
+}
+
+.consent-btn-accept {
+  background-color: #646cff;
+  color: white;
+}
+
+.consent-btn-decline {
+  background-color: transparent;
+  border: 1px solid #555;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.consent-btn-decline:hover {
+  border-color: #777;
+}
+
+@media (prefers-color-scheme: light) {
+  .consent-banner {
+    background-color: #f5f5f5;
+    border-top-color: #ddd;
+  }
+
+  .consent-content p {
+    color: #333;
+  }
+
+  .consent-btn-decline {
+    border-color: #ccc;
+    color: #555;
+  }
+
+  .consent-btn-decline:hover {
+    border-color: #999;
+  }
+}
+
+@media (min-width: 480px) {
+  .consent-content {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}

@@ -1,14 +1,12 @@
-import { logEvent, type Analytics } from 'firebase/analytics';
+import { logEvent } from 'firebase/analytics';
 import { analytics } from './config';
-
-type AnalyticsInstance = Analytics | null;
 
 function trackEvent(
   eventName: string,
   params?: Record<string, string | number | boolean>
 ) {
   if (analytics) {
-    logEvent(analytics as AnalyticsInstance & Analytics, eventName, params);
+    logEvent(analytics, eventName, params);
   }
 }
 
