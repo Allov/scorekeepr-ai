@@ -74,6 +74,39 @@
   pointer-events: none;
 }
 
+/* Syncing state - subtle indicator while waiting for server confirmation */
+.player-score.syncing .score-value {
+  opacity: 0.7;
+}
+
+.player-card.pending {
+  position: relative;
+}
+
+.player-card.pending::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  animation: pulse-sync 1s ease-in-out infinite;
+}
+
+@keyframes pulse-sync {
+  0%, 100% {
+    opacity: 0.4;
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.2);
+  }
+}
+
 .score-value {
   font-size: 1.5rem;
   font-weight: 700;

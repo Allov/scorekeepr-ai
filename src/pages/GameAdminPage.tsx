@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useGameRealtime } from '../hooks/useGameRealtime';
 import { updatePlayerScore } from '../firebase/firestore';
@@ -9,7 +9,15 @@ import './GamePage.css';
 
 export default function GameAdminPage() {
   const { gameId, adminToken } = useParams<{ gameId: string; adminToken: string }>();
-  const { game, sortedPlayers, loading, error } = useGameRealtime(gameId);
+  const {
+    game,
+    sortedPlayers,
+    loading,
+    error,
+    pendingUpdates,
+    applyOptimisticUpdate,
+    rollbackUpdate,
+  } = useGameRealtime(gameId);
   const [isValidAdmin, setIsValidAdmin] = useState<boolean | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
 
@@ -20,16 +28,21 @@ export default function GameAdminPage() {
     }
   }, [game, adminToken]);
 
-  const handleScoreUpdate = async (playerId: string, newScore: number) => {
+  const handleScoreUpdate = useCallback(async (playerId: string, newScore: number) => {
     if (!gameId || !adminToken) return;
 
     setUpdateError(null);
-    try {
-      await updatePlayerScore(gameId, adminToken, playerId, newScore);
-    } catch (err) {
+
+    // Apply optimistic update immediately - UI updates instantly
+    applyOptimisticUpdate(playerId, newScore);
+
+    // Send to server in the background (don't await)
+    updatePlayerScore(gameId, adminToken, playerId, newScore).catch((err) => {
+      // Rollback on error - UI reverts to server state
+      rollbackUpdate(playerId);
       setUpdateError(err instanceof Error ? err.message : 'Failed to update score');
-    }
-  };
+    });
+  }, [gameId, adminToken, applyOptimisticUpdate, rollbackUpdate]);
 
   const copyToClipboard = async (text: string) => {
     try {
@@ -115,6 +128,7 @@ export default function GameAdminPage() {
           players={sortedPlayers}
           isAdmin={true}
           onScoreUpdate={handleScoreUpdate}
+          pendingPlayerIds={new Set(pendingUpdates.keys())}
         />
 
         <div className="share-section">

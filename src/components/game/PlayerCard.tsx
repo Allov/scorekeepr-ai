@@ -7,7 +7,8 @@ interface PlayerCardProps {
   player: Player;
   rank: number;
   isAdmin: boolean;
-  onScoreUpdate?: (playerId: string, newScore: number) => Promise<void>;
+  onScoreUpdate?: (playerId: string, newScore: number) => void;
+  isPending?: boolean;
 }
 
 export default function PlayerCard({
@@ -15,36 +16,33 @@ export default function PlayerCard({
   rank,
   isAdmin,
   onScoreUpdate,
+  isPending = false,
 }: PlayerCardProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [hasFlash, setHasFlash] = useState(false);
   const prevScoreRef = useRef(player.score);
 
-  // Flash effect when score changes
+  // Flash effect when score changes (but not during pending state)
   useEffect(() => {
-    if (prevScoreRef.current !== player.score) {
+    if (prevScoreRef.current !== player.score && !isPending) {
       setHasFlash(true);
       const timer = setTimeout(() => setHasFlash(false), 600);
       prevScoreRef.current = player.score;
       return () => clearTimeout(timer);
     }
-  }, [player.score]);
+    prevScoreRef.current = player.score;
+  }, [player.score, isPending]);
 
   const handleScoreClick = () => {
-    if (isAdmin && !isUpdating) {
+    if (isAdmin && !isPending) {
       setIsEditing(true);
     }
   };
 
-  const handleScoreSubmit = async (newScore: number) => {
+  const handleScoreSubmit = (newScore: number) => {
     if (onScoreUpdate && newScore !== player.score) {
-      setIsUpdating(true);
-      try {
-        await onScoreUpdate(player.id, newScore);
-      } finally {
-        setIsUpdating(false);
-      }
+      // Optimistic update - fires immediately, no await needed
+      onScoreUpdate(player.id, newScore);
     }
     setIsEditing(false);
   };
@@ -69,7 +67,7 @@ export default function PlayerCard({
   const rankEmoji = getRankEmoji(rank);
 
   return (
-    <div className={`player-card ${hasFlash ? 'flash' : ''} ${isAdmin ? 'admin' : ''}`}>
+    <div className={`player-card ${hasFlash ? 'flash' : ''} ${isAdmin ? 'admin' : ''} ${isPending ? 'pending' : ''}`}>
       <div className="player-rank">
         {rankEmoji || <span className="rank-number">{rank}</span>}
       </div>
@@ -77,7 +75,7 @@ export default function PlayerCard({
       <div className="player-name">{player.name}</div>
 
       <div
-        className={`player-score ${isAdmin ? 'editable' : ''} ${isUpdating ? 'updating' : ''}`}
+        className={`player-score ${isAdmin ? 'editable' : ''} ${isPending ? 'syncing' : ''}`}
         onClick={handleScoreClick}
       >
         {isEditing ? (
