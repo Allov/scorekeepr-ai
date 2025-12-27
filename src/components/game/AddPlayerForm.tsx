@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import type { FocusEvent } from 'react';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
+import TextInput from '../ui/TextInput';
 import './AddPlayerForm.css';
 
 interface AddPlayerFormProps {
@@ -10,6 +11,7 @@ interface AddPlayerFormProps {
 export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
   const [name, setName] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,10 +45,11 @@ export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
 
   return (
     <form className="add-player-form" onSubmit={handleSubmit}>
-      <input
+      <TextInput
+        ref={inputRef}
         type="text"
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={setName}
         onFocus={handleFocus}
         placeholder="Player name"
         className="add-player-input"

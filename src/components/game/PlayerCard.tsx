@@ -4,6 +4,8 @@ import type { KeyboardEvent, FocusEvent } from 'react';
 import { useAnimatedValue } from '../../hooks/useAnimatedValue';
 import { parseScoreInput, isValidScoreInput } from '../../utils/scoreParser';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
+import TextInput from '../ui/TextInput';
+import EditToolbar from './EditToolbar';
 import './PlayerCard.css';
 
 interface PlayerCardProps {
@@ -26,7 +28,10 @@ export default function PlayerCard({
   const [nameValue, setNameValue] = useState(player.name);
   const [scoreValue, setScoreValue] = useState(String(player.score));
   const [hasFlash, setHasFlash] = useState(false);
+  const [focusedInput, setFocusedInput] = useState<'name' | 'score' | null>(null);
   const prevScoreRef = useRef(player.score);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const scoreInputRef = useRef<HTMLInputElement>(null);
 
   // Sync name from server
   useEffect(() => {
@@ -55,8 +60,9 @@ export default function PlayerCard({
     prevScoreRef.current = player.score;
   }, [player.score, isPending]);
 
-  const handleNameBlur = (e: FocusEvent<HTMLInputElement>) => {
-    const trimmed = e.target.value.trim();
+  const handleNameBlur = () => {
+    setFocusedInput(null);
+    const trimmed = nameValue.trim();
     if (trimmed && trimmed !== player.name && onNameUpdate) {
       onNameUpdate(player.id, trimmed);
     } else {
@@ -73,8 +79,9 @@ export default function PlayerCard({
     }
   };
 
-  const handleScoreBlur = (e: FocusEvent<HTMLInputElement>) => {
-    const value = e.target.value.trim();
+  const handleScoreBlur = () => {
+    setFocusedInput(null);
+    const value = scoreValue.trim();
     if (value && isValidScoreInput(value)) {
       const newScore = parseScoreInput(value, player.score);
       if (newScore !== null && newScore !== player.score && onScoreUpdate) {
@@ -94,12 +101,21 @@ export default function PlayerCard({
   };
 
   const handleNameFocus = (e: FocusEvent<HTMLInputElement>) => {
+    setFocusedInput('name');
     scrollInputIntoView(e.target);
   };
 
   const handleScoreFocus = (e: FocusEvent<HTMLInputElement>) => {
-    e.target.select();
+    setFocusedInput('score');
     scrollInputIntoView(e.target);
+  };
+
+  const handleToolbarDone = () => {
+    if (focusedInput === 'name') {
+      nameInputRef.current?.blur();
+    } else if (focusedInput === 'score') {
+      scoreInputRef.current?.blur();
+    }
   };
 
   const getRankEmoji = (rank: number) => {
@@ -128,10 +144,11 @@ export default function PlayerCard({
 
       <div className="player-name">
         {isAdmin && onNameUpdate ? (
-          <input
+          <TextInput
+            ref={nameInputRef}
             type="text"
             value={nameValue}
-            onChange={(e) => setNameValue(e.target.value)}
+            onChange={setNameValue}
             onBlur={handleNameBlur}
             onKeyDown={handleNameKeyDown}
             onFocus={handleNameFocus}
@@ -145,11 +162,12 @@ export default function PlayerCard({
 
       <div className={`player-score ${isPending ? 'syncing' : ''}`}>
         {isAdmin && onScoreUpdate ? (
-          <input
+          <TextInput
+            ref={scoreInputRef}
             type="text"
             inputMode="numeric"
             value={scoreValue}
-            onChange={(e) => setScoreValue(e.target.value)}
+            onChange={setScoreValue}
             onBlur={handleScoreBlur}
             onKeyDown={handleScoreKeyDown}
             onFocus={handleScoreFocus}
@@ -162,6 +180,13 @@ export default function PlayerCard({
           </span>
         )}
       </div>
+
+      {focusedInput && (
+        (focusedInput === 'name' && nameValue.trim() !== player.name) ||
+        (focusedInput === 'score' && scoreValue.trim() !== String(player.score))
+      ) && (
+        <EditToolbar onDone={handleToolbarDone} />
+      )}
     </div>
   );
 }

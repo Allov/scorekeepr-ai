@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Player } from '../../firebase/types';
 import { parseScoreInput, isValidScoreInput } from '../../utils/scoreParser';
+import TextInput from '../ui/TextInput';
 import './ScoreAllModal.css';
 
 interface ScoreAllModalProps {
@@ -123,13 +124,13 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
         </div>
 
         <div className="score-all-input-section">
-          <input
+          <TextInput
             ref={inputRef}
             type="text"
             inputMode="numeric"
             className={`score-all-input ${!isValid ? 'invalid' : ''}`}
             value={currentInput}
-            onChange={(e) => handleInputChange(e.target.value)}
+            onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             placeholder="+10, -5, 42..."
           />

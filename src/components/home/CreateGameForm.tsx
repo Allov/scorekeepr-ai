@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import type { FormEvent, KeyboardEvent, FocusEvent } from 'react';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
+import TextInput from '../ui/TextInput';
 import './CreateGameForm.css';
 
 interface CreateGameFormProps {
@@ -61,11 +62,11 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
     <form className="create-game-form" onSubmit={handleSubmit}>
       <div className="form-group">
         <label htmlFor="gameName">Game Name</label>
-        <input
+        <TextInput
           id="gameName"
           type="text"
           value={gameName}
-          onChange={(e) => setGameName(e.target.value)}
+          onChange={setGameName}
           onFocus={handleFocus}
           placeholder="e.g., Friday Night Dutch"
           autoComplete="off"
@@ -78,10 +79,10 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
         <div className="player-list">
           {playerNames.map((name, index) => (
             <div key={index} className="player-input-row">
-              <input
+              <TextInput
                 type="text"
                 value={name}
-                onChange={(e) => updatePlayerName(index, e.target.value)}
+                onChange={(value) => updatePlayerName(index, value)}
                 onFocus={handleFocus}
                 placeholder={`Player ${index + 1}`}
                 autoComplete="off"
@@ -103,11 +104,11 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
         </div>
 
         <div className="add-player-row">
-          <input
+          <TextInput
             ref={addPlayerInputRef}
             type="text"
             value={newPlayerName}
-            onChange={(e) => setNewPlayerName(e.target.value)}
+            onChange={setNewPlayerName}
             onFocus={handleFocus}
             onKeyDown={handleNewPlayerKeyDown}
             placeholder="Add another player..."
