@@ -209,12 +209,12 @@
 }
 
 .score-mode-btn {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border: 2px solid var(--border-color);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
-  font-size: 1.125rem;
+  font-size: 1.5rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -224,11 +224,11 @@
 }
 
 .score-mode-btn:first-child {
-  border-radius: 6px 0 0 6px;
+  border-radius: 10px 0 0 10px;
 }
 
 .score-mode-btn:last-child {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 10px 10px 0;
 }
 
 .score-mode-btn:not(:first-child) {

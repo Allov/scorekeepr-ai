@@ -198,7 +198,7 @@ export default function PlayerCard({
             onBlur={handleScoreBlur}
             onKeyDown={handleScoreKeyDown}
             onFocus={handleScoreFocus}
-            placeholder={focusedInput === 'score' ? '' : String(player.score)}
+            placeholder={String(player.score)}
             className={`player-score-input ${scoreColorClass}`}
             disabled={isPending}
           />

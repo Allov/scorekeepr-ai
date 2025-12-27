@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Player } from '../../firebase/types';
-import { parseScoreInput, isValidScoreInput } from '../../utils/scoreParser';
 import TextInput from '../ui/TextInput';
 import './ScoreAllModal.css';
+
+type ScoreMode = '+' | '-' | '=';
 
 interface ScoreAllModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
   const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [inputs, setInputs] = useState<Record<string, string>>({});
+  const [modes, setModes] = useState<Record<string, ScoreMode>>({});
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Reset when modal opens
@@ -23,6 +25,7 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
     if (isOpen) {
       setCurrentIndex(0);
       setInputs({});
+      setModes({});
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [isOpen]);
@@ -43,24 +46,43 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
 
   const getNewScore = useCallback((player: Player): number => {
     const input = inputs[player.id] || '';
+    const mode = modes[player.id] || '+';
     if (input.trim() === '') {
       return player.score;
     }
-    const parsed = parseScoreInput(input, player.score);
-    return parsed !== null ? parsed : player.score;
-  }, [inputs]);
+    const num = parseInt(input.trim(), 10);
+    if (isNaN(num)) return player.score;
+
+    switch (mode) {
+      case '+': return player.score + num;
+      case '-': return player.score - num;
+      case '=': return num;
+      default: return player.score;
+    }
+  }, [inputs, modes]);
 
   const isCurrentInputValid = useCallback((): boolean => {
     if (!currentPlayer) return true;
     const input = inputs[currentPlayer.id] || '';
     if (input.trim() === '') return true;
-    return isValidScoreInput(input);
+    return /^\d+$/.test(input.trim());
   }, [currentPlayer, inputs]);
 
   const handleInputChange = (value: string) => {
     if (!currentPlayer) return;
-    setInputs((prev) => ({ ...prev, [currentPlayer.id]: value }));
+    // Only allow numeric input
+    const cleaned = value.replace(/[^0-9]/g, '');
+    setInputs((prev) => ({ ...prev, [currentPlayer.id]: cleaned }));
   };
+
+  const handleModeClick = (mode: ScoreMode) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!currentPlayer) return;
+    setModes((prev) => ({ ...prev, [currentPlayer.id]: mode }));
+    inputRef.current?.focus();
+  };
+
+  const currentMode = currentPlayer ? (modes[currentPlayer.id] || '+') : '+';
 
   const goToNext = () => {
     if (!isLast) {
@@ -110,19 +132,23 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
   const hasChange = newScore !== currentPlayer.score;
   const isValid = isCurrentInputValid();
 
-  // Count total changes made
-  const changesCount = players.filter((p) => getNewScore(p) !== p.score).length;
-
   return (
     <div className="score-all-overlay" onClick={onCancel}>
       <div className="score-all-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="score-all-progress">
-          {currentIndex + 1} / {players.length}
-        </div>
+        <button
+          type="button"
+          className="score-all-close"
+          onClick={onCancel}
+          aria-label={t('common.cancel')}
+        >
+          ×
+        </button>
 
         <div className="score-all-player">
           <h2 className="score-all-name">{currentPlayer.name}</h2>
-          <div className="score-all-current-score">{currentPlayer.score}</div>
+          <div className="score-all-progress">
+            {currentIndex + 1} / {players.length}
+          </div>
         </div>
 
         <div className="score-all-input-section">
@@ -134,21 +160,46 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
             value={currentInput}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            placeholder={t('scoreAll.inputPlaceholder')}
+            placeholder={String(currentPlayer.score)}
           />
-          <div className={`score-all-preview ${hasChange ? 'changed' : ''} ${!isValid ? 'invalid' : ''}`}>
-            {!isValid ? t('scoreAll.invalid') : `-> ${newScore}`}
+          <div className={`score-all-preview ${hasChange && isValid ? 'changed' : ''} ${!isValid ? 'invalid' : ''}`}>
+            {!isValid ? (
+              t('scoreAll.invalid')
+            ) : hasChange ? (
+              `${currentPlayer.score} → ${newScore}`
+            ) : (
+              <span className="score-all-preview-placeholder">{currentPlayer.score}</span>
+            )}
           </div>
         </div>
 
         <div className="score-all-actions">
-          <button
-            type="button"
-            className="score-all-btn cancel"
-            onClick={onCancel}
-          >
-            {t('common.cancel')}
-          </button>
+          <div className="score-all-mode-buttons">
+            <button
+              type="button"
+              className={`score-mode-btn ${currentMode === '+' ? 'active' : ''}`}
+              onMouseDown={handleModeClick('+')}
+              aria-label={t('scoreEditor.modeAdd')}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className={`score-mode-btn ${currentMode === '-' ? 'active' : ''}`}
+              onMouseDown={handleModeClick('-')}
+              aria-label={t('scoreEditor.modeSubtract')}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className={`score-mode-btn ${currentMode === '=' ? 'active' : ''}`}
+              onMouseDown={handleModeClick('=')}
+              aria-label={t('scoreEditor.modeSet')}
+            >
+              =
+            </button>
+          </div>
 
           <div className="score-all-nav">
             <button
@@ -158,29 +209,17 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
               onMouseDown={preventFocusLoss}
               disabled={isFirst}
             >
-              {t('scoreAll.prev')}
+              ‹
             </button>
-            {isLast ? (
-              <button
-                type="button"
-                className="score-all-btn finish"
-                onClick={handleFinish}
-                onMouseDown={preventFocusLoss}
-                disabled={!isValid}
-              >
-                {changesCount > 0 ? t('scoreAll.finishWithCount', { count: changesCount }) : t('scoreAll.finish')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="score-all-btn nav"
-                onClick={goToNext}
-                onMouseDown={preventFocusLoss}
-                disabled={!isValid}
-              >
-                {t('scoreAll.next')}
-              </button>
-            )}
+            <button
+              type="button"
+              className={`score-all-btn nav ${isLast ? 'finish' : ''}`}
+              onClick={isLast ? handleFinish : goToNext}
+              onMouseDown={preventFocusLoss}
+              disabled={!isValid}
+            >
+              {isLast ? '✓' : '›'}
+            </button>
           </div>
         </div>
       </div>
