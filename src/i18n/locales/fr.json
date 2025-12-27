@@ -53,7 +53,39 @@
     "scoresReset": "Scores réinitialisés",
     "dragHint": "Glissez pour réordonner ou supprimer des joueurs",
     "viewingLiveScores": "Scores en direct",
-    "followScores": "Suivez les scores de {{gameName}}"
+    "followScores": "Suivez les scores de {{gameName}}",
+    "playingAs": "Jouant en tant que {{name}}"
+  },
+  "claim": {
+    "linkCopied": "Lien de réclamation copié !",
+    "validating": "Validation du lien...",
+    "claiming": "Réclamation de votre joueur...",
+    "success": "Joueur réclamé !",
+    "successDescription": "Vous pouvez maintenant choisir un avatar et interagir avec les autres joueurs.",
+    "redirecting": "Redirection vers la partie...",
+    "goToGame": "Aller à la partie",
+    "failed": "Échec de la réclamation",
+    "tokenNotFound": "Ce lien de réclamation n'est pas valide.",
+    "tokenExpired": "Ce lien de réclamation a expiré.",
+    "tokenInvalidated": "Ce lien de réclamation a été révoqué.",
+    "alreadyClaimed": "Ce joueur a déjà été réclamé.",
+    "unknownError": "Une erreur s'est produite. Veuillez réessayer.",
+    "playerUnlinked": "Joueur dissocié"
+  },
+  "avatar": {
+    "pickYourAvatar": "Choisissez votre avatar",
+    "removeAvatar": "Supprimer l'avatar"
+  },
+  "social": {
+    "poke": "Piquer",
+    "taunt": "Narguer",
+    "wave": "Saluer",
+    "nudge": "Pousser",
+    "cooldown": "Attendre {{seconds}}s",
+    "pokeAction": "{{from}} a piqué {{to}} !",
+    "tauntAction": "{{from}} a nargué {{to}} !",
+    "waveAction": "{{from}} a salué {{to}} !",
+    "nudgeAction": "{{from}} a poussé {{to}} !"
   },
   "gameHeader": {
     "gameNamePlaceholder": "Nom de la partie",
@@ -86,9 +118,13 @@
     "resetConfirmMessage": "Êtes-vous sûr de vouloir remettre tous les scores à zéro ? Cette action peut être annulée."
   },
   "scoreEditor": {
-    "placeholder": "52, +12, -4, *2",
+    "placeholderDelta": "Montant",
+    "placeholderSet": "Nouveau score",
     "invalidFormat": "Format invalide",
-    "invalidInput": "Saisie invalide"
+    "invalidInput": "Saisie invalide",
+    "modeAdd": "Ajouter au score",
+    "modeSubtract": "Soustraire du score",
+    "modeSet": "Définir le score"
   },
   "historyFeed": {
     "title": "En ce moment",

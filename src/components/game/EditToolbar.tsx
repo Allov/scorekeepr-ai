@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import './EditToolbar.css';
 
 interface EditToolbarProps {
   onDone: () => void;
+  leftContent?: ReactNode;
+  topContent?: ReactNode;
 }
 
-export default function EditToolbar({ onDone }: EditToolbarProps) {
+export default function EditToolbar({ onDone, leftContent, topContent }: EditToolbarProps) {
   const { t } = useTranslation();
   const [bottomOffset, setBottomOffset] = useState(0);
 
@@ -33,14 +36,18 @@ export default function EditToolbar({ onDone }: EditToolbarProps) {
 
   return createPortal(
     <div className="edit-toolbar" style={{ bottom: bottomOffset }}>
-      <button
-        type="button"
-        className="edit-toolbar-btn done"
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={onDone}
-      >
-        {t('common.done')}
-      </button>
+      {topContent && <div className="edit-toolbar-top">{topContent}</div>}
+      <div className="edit-toolbar-row">
+        {leftContent && <div className="edit-toolbar-left">{leftContent}</div>}
+        <button
+          type="button"
+          className="edit-toolbar-btn done"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onDone}
+        >
+          {t('common.done')}
+        </button>
+      </div>
     </div>,
     document.body
   );

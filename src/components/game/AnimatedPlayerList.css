@@ -9,3 +9,21 @@
 .animated-player-wrapper.animating {
   z-index: 1;
 }
+
+/* Tappable player cards for social features */
+.animated-player-wrapper.tappable {
+  cursor: pointer;
+}
+
+.animated-player-wrapper.tappable:hover .player-card {
+  background: var(--bg-tertiary);
+}
+
+.animated-player-wrapper.tappable:active .player-card {
+  transform: scale(0.98);
+}
+
+/* Highlight the claimed player's card */
+.animated-player-wrapper.claimed .player-card {
+  border: 2px solid var(--primary-color);
+}

@@ -48,13 +48,25 @@
 }
 
 .player-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.125rem;
   font-weight: 500;
   color: var(--text-primary);
   overflow: hidden;
+  min-width: 0;
+}
+
+.player-avatar {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.player-name-text {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
 }
 
 /* Always-visible inline name input for admin */
@@ -181,5 +193,59 @@
 
 .score-value.negative {
   color: var(--danger-color);
+}
+
+/* Score mode buttons */
+.score-mode-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.score-toolbar-preview {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-mode-btn {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-mode-btn:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.score-mode-btn:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.score-mode-btn:not(:first-child) {
+  border-left: none;
+}
+
+.score-mode-btn:hover {
+  background: var(--bg-secondary);
+}
+
+.score-mode-btn.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.score-mode-btn:focus {
+  outline: none;
 }
 

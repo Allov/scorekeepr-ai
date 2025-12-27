@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Player } from '../../firebase/types';
 import type { KeyboardEvent, FocusEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAnimatedValue } from '../../hooks/useAnimatedValue';
-import { parseScoreInput, isValidScoreInput } from '../../utils/scoreParser';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import TextInput from '../ui/TextInput';
 import EditToolbar from './EditToolbar';
 import './PlayerCard.css';
+
+type ScoreMode = '+' | '-' | '=';
 
 interface PlayerCardProps {
   player: Player;
@@ -25,8 +27,10 @@ export default function PlayerCard({
   onNameUpdate,
   isPending = false,
 }: PlayerCardProps) {
+  const { t } = useTranslation();
   const [nameValue, setNameValue] = useState(player.name);
-  const [scoreValue, setScoreValue] = useState(String(player.score));
+  const [scoreValue, setScoreValue] = useState('');
+  const [scoreMode, setScoreMode] = useState<ScoreMode>('+');
   const [hasFlash, setHasFlash] = useState(false);
   const [focusedInput, setFocusedInput] = useState<'name' | 'score' | null>(null);
   const prevScoreRef = useRef(player.score);
@@ -38,10 +42,13 @@ export default function PlayerCard({
     setNameValue(player.name);
   }, [player.name]);
 
-  // Sync score from server (only when not focused)
+  // Reset score input when score changes from server
   useEffect(() => {
-    setScoreValue(String(player.score));
-  }, [player.score]);
+    if (focusedInput !== 'score') {
+      setScoreValue('');
+      setScoreMode('+');
+    }
+  }, [player.score, focusedInput]);
 
   // Animate score counting for viewers (non-admin)
   const animatedScore = useAnimatedValue(player.score, {
@@ -79,25 +86,44 @@ export default function PlayerCard({
     }
   };
 
+  const getPreviewScore = (): number | null => {
+    const trimmed = scoreValue.trim();
+    if (!trimmed) return null;
+    const num = parseInt(trimmed, 10);
+    if (isNaN(num)) return null;
+
+    switch (scoreMode) {
+      case '+': return player.score + num;
+      case '-': return player.score - num;
+      case '=': return num;
+      default: return null;
+    }
+  };
+
   const handleScoreBlur = () => {
     setFocusedInput(null);
-    const value = scoreValue.trim();
-    if (value && isValidScoreInput(value)) {
-      const newScore = parseScoreInput(value, player.score);
-      if (newScore !== null && newScore !== player.score && onScoreUpdate) {
-        onScoreUpdate(player.id, newScore);
-      }
+    const newScore = getPreviewScore();
+    if (newScore !== null && newScore !== player.score && onScoreUpdate) {
+      onScoreUpdate(player.id, newScore);
     }
-    setScoreValue(String(player.score));
+    setScoreValue('');
+    setScoreMode('+');
   };
 
   const handleScoreKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.currentTarget.blur();
     } else if (e.key === 'Escape') {
-      setScoreValue(String(player.score));
+      setScoreValue('');
+      setScoreMode('+');
       e.currentTarget.blur();
     }
+  };
+
+  const handleScoreModeClick = (mode: ScoreMode) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setScoreMode(mode);
+    scoreInputRef.current?.focus();
   };
 
   const handleNameFocus = (e: FocusEvent<HTMLInputElement>) => {
@@ -143,6 +169,7 @@ export default function PlayerCard({
       )}
 
       <div className="player-name">
+        {player.avatar && <span className="player-avatar">{player.avatar}</span>}
         {isAdmin && onNameUpdate ? (
           <TextInput
             ref={nameInputRef}
@@ -156,7 +183,7 @@ export default function PlayerCard({
             disabled={isPending}
           />
         ) : (
-          player.name
+          <span className="player-name-text">{player.name}</span>
         )}
       </div>
 
@@ -167,10 +194,11 @@ export default function PlayerCard({
             type="text"
             inputMode="numeric"
             value={scoreValue}
-            onChange={setScoreValue}
+            onChange={(v) => setScoreValue(v.replace(/[^0-9]/g, ''))}
             onBlur={handleScoreBlur}
             onKeyDown={handleScoreKeyDown}
             onFocus={handleScoreFocus}
+            placeholder={focusedInput === 'score' ? '' : String(player.score)}
             className={`player-score-input ${scoreColorClass}`}
             disabled={isPending}
           />
@@ -181,11 +209,49 @@ export default function PlayerCard({
         )}
       </div>
 
-      {focusedInput && (
-        (focusedInput === 'name' && nameValue.trim() !== player.name) ||
-        (focusedInput === 'score' && scoreValue.trim() !== String(player.score))
-      ) && (
+      {focusedInput === 'name' && nameValue.trim() !== player.name && (
         <EditToolbar onDone={handleToolbarDone} />
+      )}
+
+      {focusedInput === 'score' && (
+        <EditToolbar
+          onDone={handleToolbarDone}
+          topContent={
+            getPreviewScore() !== null && (
+              <span className="score-toolbar-preview">
+                {player.score} → {getPreviewScore()}
+              </span>
+            )
+          }
+          leftContent={
+            <div className="score-mode-buttons">
+              <button
+                type="button"
+                className={`score-mode-btn ${scoreMode === '+' ? 'active' : ''}`}
+                onMouseDown={handleScoreModeClick('+')}
+                aria-label={t('scoreEditor.modeAdd')}
+              >
+                +
+              </button>
+              <button
+                type="button"
+                className={`score-mode-btn ${scoreMode === '-' ? 'active' : ''}`}
+                onMouseDown={handleScoreModeClick('-')}
+                aria-label={t('scoreEditor.modeSubtract')}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                className={`score-mode-btn ${scoreMode === '=' ? 'active' : ''}`}
+                onMouseDown={handleScoreModeClick('=')}
+                aria-label={t('scoreEditor.modeSet')}
+              >
+                =
+              </button>
+            </div>
+          }
+        />
       )}
     </div>
   );

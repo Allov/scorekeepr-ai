@@ -41,10 +41,31 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  position: relative;
 }
 
 .sortable-card-content .player-card {
   flex: 1;
   border-radius: 0 12px 12px 0;
+}
+
+/* Badge for claimed players */
+.claimed-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-color);
+  color: white;
+  border-radius: 50%;
+}
+
+.sortable-player-card.claimed .drag-handle {
+  background: var(--primary-color-alpha, rgba(99, 102, 241, 0.1));
+  border-left: 2px solid var(--primary-color);
 }
 

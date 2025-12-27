@@ -53,7 +53,39 @@
     "scoresReset": "Scores reset",
     "dragHint": "Drag to reorder or remove players",
     "viewingLiveScores": "Viewing live scores",
-    "followScores": "Follow the scores for {{gameName}}"
+    "followScores": "Follow the scores for {{gameName}}",
+    "playingAs": "Playing as {{name}}"
+  },
+  "claim": {
+    "linkCopied": "Claim link copied!",
+    "validating": "Validating link...",
+    "claiming": "Claiming your player...",
+    "success": "Player Claimed!",
+    "successDescription": "You can now set an avatar and interact with other players.",
+    "redirecting": "Redirecting to game...",
+    "goToGame": "Go to Game",
+    "failed": "Claim Failed",
+    "tokenNotFound": "This claim link is not valid.",
+    "tokenExpired": "This claim link has expired.",
+    "tokenInvalidated": "This claim link has been revoked.",
+    "alreadyClaimed": "This player has already been claimed.",
+    "unknownError": "Something went wrong. Please try again.",
+    "playerUnlinked": "Player unlinked"
+  },
+  "avatar": {
+    "pickYourAvatar": "Pick Your Avatar",
+    "removeAvatar": "Remove Avatar"
+  },
+  "social": {
+    "poke": "Poke",
+    "taunt": "Taunt",
+    "wave": "Wave",
+    "nudge": "Nudge",
+    "cooldown": "Wait {{seconds}}s",
+    "pokeAction": "{{from}} poked {{to}}!",
+    "tauntAction": "{{from}} taunted {{to}}!",
+    "waveAction": "{{from}} waved at {{to}}!",
+    "nudgeAction": "{{from}} nudged {{to}}!"
   },
   "gameHeader": {
     "gameNamePlaceholder": "Game name",
@@ -86,9 +118,13 @@
     "resetConfirmMessage": "Are you sure you want to reset all player scores to zero? This action can be undone."
   },
   "scoreEditor": {
-    "placeholder": "52, +12, -4, *2",
+    "placeholderDelta": "Amount",
+    "placeholderSet": "New score",
     "invalidFormat": "Invalid format",
-    "invalidInput": "Invalid input"
+    "invalidInput": "Invalid input",
+    "modeAdd": "Add to score",
+    "modeSubtract": "Subtract from score",
+    "modeSet": "Set score"
   },
   "historyFeed": {
     "title": "What's Happening",

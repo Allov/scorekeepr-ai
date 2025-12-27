@@ -1,10 +1,18 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { HistoryEntry } from '../../firebase/types';
+import type { HistoryEntry, Reaction, ReactionEmoji, SocialAction, Player } from '../../firebase/types';
+import { SOCIAL_ACTIONS } from '../../constants/socialActions';
+import ReactionBubbles from './ReactionBubbles';
+import ReactionPicker from './ReactionPicker';
 import './HistoryFeed.css';
 
 interface HistoryFeedProps {
   history: HistoryEntry[];
+  socialActions?: SocialAction[];
+  reactions?: Map<string, Reaction[]>;
+  players?: Player[];
+  claimedPlayerId?: string;
+  onReact?: (historyEntryId: string, emoji: ReactionEmoji | null) => void;
 }
 
 /**
@@ -67,9 +75,22 @@ function getEventIcon(eventType?: string, description?: string): string {
   return '⚡';
 }
 
-export default function HistoryFeed({ history }: HistoryFeedProps) {
+export default function HistoryFeed({
+  history,
+  socialActions = [],
+  reactions,
+  players = [],
+  claimedPlayerId,
+  onReact,
+}: HistoryFeedProps) {
   const { t } = useTranslation();
   const formatRelativeTime = useFormatRelativeTime();
+  const [pickerEntryId, setPickerEntryId] = useState<string | null>(null);
+
+  // Create a player lookup map
+  const playerMap = useMemo(() => {
+    return new Map(players.map((p) => [p.id, p]));
+  }, [players]);
 
   // Filter to only notable events (ones with descriptions), most recent first
   const notableEvents = useMemo(() => {
@@ -80,6 +101,26 @@ export default function HistoryFeed({ history }: HistoryFeedProps) {
       .slice(0, 10); // Show last 10 notable events
   }, [history]);
 
+  // Convert social actions to display items
+  const socialItems = useMemo(() => {
+    return socialActions.slice(0, 5).map((action) => {
+      const fromPlayer = playerMap.get(action.fromPlayerId);
+      const toPlayer = playerMap.get(action.toPlayerId);
+      const actionConfig = SOCIAL_ACTIONS[action.type];
+
+      return {
+        id: action.id,
+        icon: actionConfig?.emoji || '👆',
+        text: t(`social.${action.type}Action`, {
+          from: fromPlayer?.avatar || fromPlayer?.name || '?',
+          to: toPlayer?.avatar || toPlayer?.name || '?',
+        }),
+        timestamp: action.createdAt,
+        isSocial: true,
+      };
+    });
+  }, [socialActions, playerMap, t]);
+
   const getEventDescription = (event: HistoryEntry): string => {
     // New events have descriptionKey for i18n
     if (event.descriptionKey) {
@@ -89,7 +130,25 @@ export default function HistoryFeed({ history }: HistoryFeedProps) {
     return event.description || '';
   };
 
-  if (notableEvents.length === 0) {
+  const getMyReaction = (entryId: string): ReactionEmoji | undefined => {
+    if (!claimedPlayerId || !reactions) return undefined;
+    const entryReactions = reactions.get(entryId) || [];
+    return entryReactions.find((r) => r.playerId === claimedPlayerId)?.emoji;
+  };
+
+  const handleReactionClick = (entryId: string) => {
+    if (!onReact || !claimedPlayerId) return;
+    setPickerEntryId(entryId);
+  };
+
+  const handleSelectReaction = (emoji: ReactionEmoji | null) => {
+    if (pickerEntryId && onReact) {
+      onReact(pickerEntryId, emoji);
+    }
+    setPickerEntryId(null);
+  };
+
+  if (notableEvents.length === 0 && socialItems.length === 0) {
     return (
       <div className="history-feed history-feed-empty">
         <p>{t('historyFeed.emptyState')}</p>
@@ -100,14 +159,51 @@ export default function HistoryFeed({ history }: HistoryFeedProps) {
   return (
     <div className="history-feed">
       <h3 className="history-feed-title">{t('historyFeed.title')}</h3>
+
+      {/* Social actions section */}
+      {socialItems.length > 0 && (
+        <ul className="event-list social-actions-list">
+          {socialItems.map((item) => (
+            <li key={item.id} className="event-item social-action-item">
+              <span className="event-icon">{item.icon}</span>
+              <span className="event-text">{item.text}</span>
+              <span className="event-time">{formatRelativeTime(item.timestamp)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* History events section */}
       <ul className="event-list">
-        {notableEvents.map((event) => (
-          <li key={event.id} className="event-item">
-            <span className="event-icon">{getEventIcon(event.descriptionKey, event.description)}</span>
-            <span className="event-text">{getEventDescription(event)}</span>
-            <span className="event-time">{formatRelativeTime(event.timestamp)}</span>
-          </li>
-        ))}
+        {notableEvents.map((event) => {
+          const entryReactions = reactions?.get(event.id) || [];
+          const myReaction = getMyReaction(event.id);
+          const canReact = !!claimedPlayerId && !!onReact;
+
+          return (
+            <li key={event.id} className="event-item">
+              <div className="event-content">
+                <span className="event-icon">{getEventIcon(event.descriptionKey, event.description)}</span>
+                <span className="event-text">{getEventDescription(event)}</span>
+                <span className="event-time">{formatRelativeTime(event.timestamp)}</span>
+              </div>
+              {(entryReactions.length > 0 || canReact) && (
+                <ReactionBubbles
+                  reactions={entryReactions}
+                  myReaction={myReaction}
+                  onReact={canReact ? () => handleReactionClick(event.id) : undefined}
+                />
+              )}
+              {pickerEntryId === event.id && (
+                <ReactionPicker
+                  currentReaction={myReaction}
+                  onSelect={handleSelectReaction}
+                  onClose={() => setPickerEntryId(null)}
+                />
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

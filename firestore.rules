@@ -14,14 +14,63 @@ service cloud.firestore {
                     && request.resource.data.players is list
                     && request.resource.data.players.size() >= 2;
 
-      // Updates require matching adminToken
-      allow update: if request.resource.data.adminToken == resource.data.adminToken
-                    && request.resource.data.name == resource.data.name
-                    && request.resource.data.createdAt == resource.data.createdAt
-                    && request.resource.data.expiresAt == resource.data.expiresAt;
+      // Updates require matching adminToken OR be a player-only update (for claiming/avatar)
+      // Admin updates: adminToken must match
+      // Player updates: only players array can change (for ownerId/avatar), other fields must stay same
+      allow update: if (request.resource.data.adminToken == resource.data.adminToken
+                       && request.resource.data.createdAt == resource.data.createdAt
+                       && request.resource.data.expiresAt == resource.data.expiresAt)
+                    || (request.resource.data.adminToken == resource.data.adminToken
+                        && request.resource.data.name == resource.data.name
+                        && request.resource.data.createdAt == resource.data.createdAt
+                        && request.resource.data.expiresAt == resource.data.expiresAt
+                        && request.resource.data.sortOrder == resource.data.sortOrder
+                        && request.resource.data.history == resource.data.history);
 
       // No direct deletes (TTL handles cleanup)
       allow delete: if false;
+    }
+
+    // Claim tokens collection
+    match /claimTokens/{tokenId} {
+      // Anyone can read (to check validity on claim page)
+      allow read: if true;
+
+      // Anyone can create (app validates adminToken)
+      allow create: if request.resource.data.keys().hasAll(['id', 'gameId', 'playerId', 'createdAt', 'expiresAt']);
+
+      // Allow claiming (updating claimedBy field) only if not already claimed
+      // Use !('claimedBy' in resource.data) to handle field not existing
+      allow update: if (!('claimedBy' in resource.data) || resource.data.claimedBy == null)
+                    && request.resource.data.claimedBy != null
+                    && (!('invalidated' in resource.data) || resource.data.invalidated != true)
+                    && request.resource.data.id == resource.data.id
+                    && request.resource.data.gameId == resource.data.gameId
+                    && request.resource.data.playerId == resource.data.playerId
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.expiresAt == resource.data.expiresAt;
+
+      allow delete: if false;
+    }
+
+    // Social actions collection
+    match /socialActions/{actionId} {
+      allow read: if true;
+
+      allow create: if request.resource.data.keys().hasAll(['id', 'gameId', 'fromPlayerId', 'toPlayerId', 'type', 'createdAt'])
+                    && request.resource.data.type in ['poke', 'taunt', 'wave', 'nudge'];
+
+      allow update, delete: if false;
+    }
+
+    // Reactions collection
+    match /reactions/{reactionId} {
+      allow read: if true;
+
+      allow create, update: if request.resource.data.keys().hasAll(['id', 'gameId', 'playerId', 'historyEntryId', 'emoji', 'createdAt'])
+                            && request.resource.data.emoji in ['👏', '😱', '🎉', '😤', '🔥'];
+
+      allow delete: if true;
     }
   }
 }

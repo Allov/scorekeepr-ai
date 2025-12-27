@@ -13,6 +13,7 @@ import {
   updateAllPlayerScores,
   addPlayer,
   removePlayer,
+  createClaimToken,
 } from '../firebase/firestore';
 import {
   trackGameAdminOpened,
@@ -36,6 +37,7 @@ import LanguageSelector from '../components/LanguageSelector';
 import { useToast } from '../hooks/useToast';
 import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
+import { copyToClipboard as copyTextToClipboard } from '../utils/clipboard';
 import GameHeader from '../components/game/GameHeader';
 import SortablePlayerList from '../components/game/SortablePlayerList';
 import SortOrderSelector from '../components/game/SortOrderSelector';
@@ -138,18 +140,9 @@ export default function GameAdminPage() {
     });
   }, [gameId, adminToken]);
 
-  const copyToClipboard = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      trackLinkCopied('viewer');
-      showToast(t('game.linkCopied'));
-    } catch {
-      const textArea = document.createElement('textarea');
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
+  const handleCopyToClipboard = async (text: string) => {
+    const success = await copyTextToClipboard(text);
+    if (success) {
       trackLinkCopied('viewer');
       showToast(t('game.linkCopied'));
     }
@@ -265,6 +258,25 @@ export default function GameAdminPage() {
     }
   }, [gameId, adminToken]);
 
+  const handleGenerateClaimLink = useCallback(async (playerId: string) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    try {
+      const token = await createClaimToken(gameId, adminToken, playerId);
+      const claimUrl = `${window.location.origin}/claim/${token.id}`;
+      const success = await copyTextToClipboard(claimUrl);
+      if (success) {
+        showToast(t('claim.linkCopied'));
+      } else {
+        setUpdateError('Failed to copy link to clipboard');
+      }
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to create claim link');
+    }
+  }, [gameId, adminToken, showToast, t]);
+
   if (loading) {
     return (
       <div className="game-page">
@@ -328,7 +340,7 @@ export default function GameAdminPage() {
           gameName={game.name}
           isAdmin
           onNameUpdate={handleGameNameUpdate}
-          onQuickCopy={() => copyToClipboard(viewerUrl)}
+          onQuickCopy={() => handleCopyToClipboard(viewerUrl)}
           onShare={handleNativeShare}
           canShare={canShare}
           onUndo={handleUndo}
@@ -354,6 +366,7 @@ export default function GameAdminPage() {
           onNameUpdate={handlePlayerNameUpdate}
           onRemove={handleRemovePlayer}
           onReorder={handleReorder}
+          onGenerateClaimLink={handleGenerateClaimLink}
           pendingPlayerIds={new Set(pendingUpdates.keys())}
         />
 

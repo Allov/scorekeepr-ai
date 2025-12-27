@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import {
   DndContext,
-  closestCenter,
+  pointerWithin,
+  rectIntersection,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -10,6 +11,7 @@ import {
   DragOverlay,
   type DragEndEvent,
   type DragStartEvent,
+  type CollisionDetection,
 } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -28,10 +30,28 @@ interface SortablePlayerListProps {
   onNameUpdate?: (playerId: string, newName: string) => void;
   onRemove?: (playerId: string) => void;
   onReorder: (playerIds: string[]) => void;
+  onGenerateClaimLink?: (playerId: string) => void;
   pendingPlayerIds?: Set<string>;
 }
 
 const TRASH_ZONE_ID = 'trash-zone';
+const CLAIM_ZONE_ID = 'claim-zone';
+
+// Custom collision detection: use pointer position for drop zones, rect intersection for reordering
+const customCollisionDetection: CollisionDetection = (args) => {
+  // First check if pointer is within any drop zone
+  const pointerCollisions = pointerWithin(args);
+  const dropZoneCollision = pointerCollisions.find(
+    (c) => c.id === TRASH_ZONE_ID || c.id === CLAIM_ZONE_ID
+  );
+
+  if (dropZoneCollision) {
+    return [dropZoneCollision];
+  }
+
+  // Otherwise use rect intersection for reordering
+  return rectIntersection(args);
+};
 
 function TrashDropZone({ isOver }: { isOver: boolean }) {
   const { setNodeRef } = useDroppable({ id: TRASH_ZONE_ID });
@@ -39,13 +59,30 @@ function TrashDropZone({ isOver }: { isOver: boolean }) {
   return (
     <div
       ref={setNodeRef}
-      className={`trash-drop-zone ${isOver ? 'over' : ''}`}
+      className={`drop-zone trash-drop-zone ${isOver ? 'over' : ''}`}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="3 6 5 6 21 6"></polyline>
         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
       </svg>
-      <span>Drop to remove</span>
+      <span>Remove</span>
+    </div>
+  );
+}
+
+function ClaimDropZone({ isOver }: { isOver: boolean }) {
+  const { setNodeRef } = useDroppable({ id: CLAIM_ZONE_ID });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`drop-zone claim-drop-zone ${isOver ? 'over' : ''}`}
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>
+      <span>Claim link</span>
     </div>
   );
 }
@@ -56,11 +93,13 @@ export default function SortablePlayerList({
   onNameUpdate,
   onRemove,
   onReorder,
+  onGenerateClaimLink,
   pendingPlayerIds,
 }: SortablePlayerListProps) {
   const [localPlayers, setLocalPlayers] = useState(players);
   const [activePlayer, setActivePlayer] = useState<Player | null>(null);
   const [isOverTrash, setIsOverTrash] = useState(false);
+  const [isOverClaim, setIsOverClaim] = useState(false);
 
   // Sync local state when server updates
   if (players !== localPlayers && !isDraggingCheck(localPlayers, players)) {
@@ -85,6 +124,7 @@ export default function SortablePlayerList({
 
   const handleDragOver = (event: { over: { id: string | number } | null }) => {
     setIsOverTrash(event.over?.id === TRASH_ZONE_ID);
+    setIsOverClaim(event.over?.id === CLAIM_ZONE_ID);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -92,10 +132,17 @@ export default function SortablePlayerList({
 
     setActivePlayer(null);
     setIsOverTrash(false);
+    setIsOverClaim(false);
 
     // Check if dropped on trash zone
     if (over?.id === TRASH_ZONE_ID && onRemove) {
       onRemove(active.id as string);
+      return;
+    }
+
+    // Check if dropped on claim zone
+    if (over?.id === CLAIM_ZONE_ID && onGenerateClaimLink) {
+      onGenerateClaimLink(active.id as string);
       return;
     }
 
@@ -114,6 +161,7 @@ export default function SortablePlayerList({
   const handleDragCancel = () => {
     setActivePlayer(null);
     setIsOverTrash(false);
+    setIsOverClaim(false);
   };
 
   if (localPlayers.length === 0) {
@@ -127,7 +175,7 @@ export default function SortablePlayerList({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={customCollisionDetection}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
@@ -152,8 +200,11 @@ export default function SortablePlayerList({
         </div>
       </SortableContext>
 
-      {activePlayer && onRemove && (
-        <TrashDropZone isOver={isOverTrash} />
+      {activePlayer && (onRemove || onGenerateClaimLink) && (
+        <div className="drop-zones-container">
+          {onGenerateClaimLink && <ClaimDropZone isOver={isOverClaim} />}
+          {onRemove && <TrashDropZone isOver={isOverTrash} />}
+        </div>
       )}
 
       <DragOverlay>

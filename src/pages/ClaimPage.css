@@ -1,0 +1,97 @@
+.claim-page {
+  min-height: 100vh;
+  padding: 1rem;
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.claim-page .container {
+  max-width: 400px;
+  width: 100%;
+  padding: 0 1rem;
+}
+
+.claim-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--bg-secondary);
+  border-radius: 16px;
+}
+
+.claim-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  margin: 0 auto 1.5rem;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.claim-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.claim-icon-error {
+  filter: grayscale(0);
+}
+
+.claim-state h2 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-primary);
+}
+
+.claim-state p {
+  margin: 0 0 1rem 0;
+  color: var(--text-secondary);
+}
+
+.claim-loading p,
+.claim-claiming p {
+  color: var(--text-muted);
+}
+
+.claim-success h2 {
+  color: var(--success-color);
+}
+
+.claim-error h2 {
+  color: var(--danger-color);
+}
+
+.claim-redirect {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.claim-link {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  color: white;
+  background: var(--primary-color);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.claim-link:hover {
+  background: var(--primary-hover);
+}
+
+.claim-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}

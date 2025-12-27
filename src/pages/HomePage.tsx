@@ -11,6 +11,7 @@ import {
   trackRecentGameClicked,
   trackCreateAnotherGame,
 } from '../firebase/analytics';
+import { copyToClipboard as copyText } from '../utils/clipboard';
 import './HomePage.css';
 
 interface CreatedGame {
@@ -86,17 +87,8 @@ export default function HomePage() {
   };
 
   const copyToClipboard = async (text: string, linkType: 'viewer' | 'admin') => {
-    try {
-      await navigator.clipboard.writeText(text);
-      trackLinkCopied(linkType);
-    } catch {
-      // Fallback for older browsers
-      const textArea = document.createElement('textarea');
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
+    const success = await copyText(text);
+    if (success) {
       trackLinkCopied(linkType);
     }
   };

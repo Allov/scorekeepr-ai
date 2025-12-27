@@ -36,12 +36,30 @@
 
 .event-item {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.25rem;
   padding: 0.5rem;
   background: var(--bg-primary);
   border-radius: 8px;
   font-size: 0.875rem;
+  position: relative;
+}
+
+.event-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Social actions have a subtle different style */
+.social-actions-list {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.social-action-item {
+  background: var(--bg-tertiary);
 }
 
 .event-icon {

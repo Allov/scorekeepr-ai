@@ -4,6 +4,8 @@
   left: 0;
   right: 0;
   display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   padding: 0.75rem 1rem;
   background: var(--bg-secondary);
   border-top: 1px solid var(--border-color);
@@ -12,6 +14,22 @@
   padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   /* Slide up animation */
   animation: slideUp 0.2s ease-out;
+}
+
+.edit-toolbar-top {
+  display: flex;
+  justify-content: center;
+}
+
+.edit-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.edit-toolbar-left {
+  display: flex;
+  align-items: center;
 }
 
 @keyframes slideUp {
@@ -38,7 +56,7 @@
 }
 
 .edit-toolbar-btn.done {
-  width: 100%;
+  flex: 1;
   background: var(--primary-color);
   color: white;
 }

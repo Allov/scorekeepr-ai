@@ -6,13 +6,19 @@ import './AnimatedPlayerList.css';
 
 interface AnimatedPlayerListProps {
   players: Player[];
+  onPlayerTap?: (player: Player) => void;
+  claimedPlayerId?: string;
 }
 
 interface Position {
   top: number;
 }
 
-export default function AnimatedPlayerList({ players }: AnimatedPlayerListProps) {
+export default function AnimatedPlayerList({
+  players,
+  onPlayerTap,
+  claimedPlayerId,
+}: AnimatedPlayerListProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const positionsRef = useRef<Map<string, Position>>(new Map());
   const [animatingIds, setAnimatingIds] = useState<Set<string>>(new Set());
@@ -99,19 +105,27 @@ export default function AnimatedPlayerList({ players }: AnimatedPlayerListProps)
 
   return (
     <div ref={containerRef} className="player-list animated-player-list">
-      {players.map((player, index) => (
-        <div
-          key={player.id}
-          data-player-id={player.id}
-          className={`animated-player-wrapper ${animatingIds.has(player.id) ? 'animating' : ''}`}
-        >
-          <PlayerCard
-            player={player}
-            rank={index + 1}
-            isAdmin={false}
-          />
-        </div>
-      ))}
+      {players.map((player, index) => {
+        const isClaimedPlayer = player.id === claimedPlayerId;
+        const isTappable = !!onPlayerTap;
+
+        return (
+          <div
+            key={player.id}
+            data-player-id={player.id}
+            className={`animated-player-wrapper ${animatingIds.has(player.id) ? 'animating' : ''} ${isClaimedPlayer ? 'claimed' : ''} ${isTappable ? 'tappable' : ''}`}
+            onClick={isTappable ? () => onPlayerTap(player) : undefined}
+            role={isTappable ? 'button' : undefined}
+            tabIndex={isTappable ? 0 : undefined}
+          >
+            <PlayerCard
+              player={player}
+              rank={index + 1}
+              isAdmin={false}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }

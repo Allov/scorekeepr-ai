@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { parseScoreInput, isValidScoreInput, getScorePreview } from '../../utils/scoreParser';
 import './ScoreEditor.css';
 
+type ScoreMode = '+' | '-' | '=';
+
 interface ScoreEditorProps {
   currentScore: number;
   onSubmit: (newScore: number) => void;
@@ -12,6 +14,7 @@ interface ScoreEditorProps {
 
 export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreEditorProps) {
   const { t } = useTranslation();
+  const [mode, setMode] = useState<ScoreMode>('+');
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,6 +34,14 @@ export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreE
     }
   };
 
+  const getFullValue = () => {
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    // Combine mode with numeric value
+    if (mode === '=') return trimmed;
+    return mode + trimmed;
+  };
+
   const handleSubmit = (e?: FormEvent) => {
     e?.preventDefault();
 
@@ -39,12 +50,14 @@ export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreE
       return;
     }
 
-    if (!isValidScoreInput(value)) {
+    const fullValue = getFullValue();
+
+    if (!isValidScoreInput(fullValue)) {
       setError(t('scoreEditor.invalidFormat'));
       return;
     }
 
-    const newScore = parseScoreInput(value, currentScore);
+    const newScore = parseScoreInput(fullValue, currentScore);
     if (newScore === null) {
       setError(t('scoreEditor.invalidInput'));
       return;
@@ -62,31 +75,66 @@ export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreE
     }, 100);
   };
 
-  const preview = value.trim() ? getScorePreview(value, currentScore) : null;
+  const fullValue = getFullValue();
+  const preview = fullValue ? getScorePreview(fullValue, currentScore) : null;
+
+  const handleModeClick = (newMode: ScoreMode) => (e: React.MouseEvent) => {
+    e.preventDefault(); // Prevent blur
+    setMode(newMode);
+    inputRef.current?.focus();
+  };
 
   return (
     <form className="score-editor" onSubmit={handleSubmit}>
       <div className="score-editor-input-wrapper">
+        <div className="score-mode-buttons">
+          <button
+            type="button"
+            className={`score-mode-btn ${mode === '+' ? 'active' : ''}`}
+            onMouseDown={handleModeClick('+')}
+            aria-label={t('scoreEditor.modeAdd')}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className={`score-mode-btn ${mode === '-' ? 'active' : ''}`}
+            onMouseDown={handleModeClick('-')}
+            aria-label={t('scoreEditor.modeSubtract')}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            className={`score-mode-btn ${mode === '=' ? 'active' : ''}`}
+            onMouseDown={handleModeClick('=')}
+            aria-label={t('scoreEditor.modeSet')}
+          >
+            =
+          </button>
+        </div>
         <input
           ref={inputRef}
           type="text"
           inputMode="numeric"
           value={value}
           onChange={(e) => {
-            setValue(e.target.value);
+            // Only allow numeric input (the mode handles the sign)
+            const cleaned = e.target.value.replace(/[^0-9]/g, '');
+            setValue(cleaned);
             setError(null);
           }}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
-          placeholder={t('scoreEditor.placeholder')}
+          placeholder={mode === '=' ? t('scoreEditor.placeholderSet') : t('scoreEditor.placeholderDelta')}
           className={`score-editor-input ${error ? 'has-error' : ''}`}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
         />
-        {preview && <span className="score-preview">{preview}</span>}
       </div>
+      {preview && <span className="score-preview">{preview}</span>}
       {error && <span className="score-error">{error}</span>}
     </form>
   );
