@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { KeyboardEvent, FocusEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import TextInput from '../ui/TextInput';
 import './GameHeader.css';
@@ -27,6 +28,7 @@ export default function GameHeader({
   canUndo,
   onReset,
 }: GameHeaderProps) {
+  const { t } = useTranslation();
   const [nameValue, setNameValue] = useState(gameName);
 
   useEffect(() => {
@@ -67,7 +69,7 @@ export default function GameHeader({
             onKeyDown={handleNameKeyDown}
             onFocus={handleNameFocus}
             className="game-name-input"
-            placeholder="Game name"
+            placeholder={t('gameHeader.gameNamePlaceholder')}
           />
         ) : (
           <h1 className="game-name">{gameName}</h1>
@@ -81,8 +83,8 @@ export default function GameHeader({
               className={`header-action-btn ${!canUndo ? 'disabled' : ''}`}
               onClick={onUndo}
               disabled={!canUndo}
-              title="Undo last action"
-              aria-label="Undo last action"
+              title={t('gameHeader.undoLastAction')}
+              aria-label={t('gameHeader.undoLastAction')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 7v6h6"></path>
@@ -95,8 +97,8 @@ export default function GameHeader({
               type="button"
               className="header-action-btn"
               onClick={onQuickCopy}
-              title="Copy viewer link"
-              aria-label="Copy viewer link"
+              title={t('gameHeader.copyViewerLink')}
+              aria-label={t('gameHeader.copyViewerLink')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -109,8 +111,8 @@ export default function GameHeader({
               type="button"
               className="header-action-btn"
               onClick={onShare}
-              title="Share"
-              aria-label="Share"
+              title={t('common.share')}
+              aria-label={t('common.share')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="18" cy="5" r="3"></circle>
@@ -126,8 +128,8 @@ export default function GameHeader({
               type="button"
               className="header-action-btn"
               onClick={onReset}
-              title="Reset all scores"
-              aria-label="Reset all scores"
+              title={t('gameHeader.resetAllScores')}
+              aria-label={t('gameHeader.resetAllScores')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>

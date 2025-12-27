@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Player } from '../../firebase/types';
 import { parseScoreInput, isValidScoreInput } from '../../utils/scoreParser';
 import TextInput from '../ui/TextInput';
@@ -12,6 +13,7 @@ interface ScoreAllModalProps {
 }
 
 export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllModalProps) {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const inputRef = useRef<HTMLInputElement>(null);
@@ -132,10 +134,10 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
             value={currentInput}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            placeholder="+10, -5, 42..."
+            placeholder={t('scoreAll.inputPlaceholder')}
           />
           <div className={`score-all-preview ${hasChange ? 'changed' : ''} ${!isValid ? 'invalid' : ''}`}>
-            {!isValid ? 'Invalid' : `→ ${newScore}`}
+            {!isValid ? t('scoreAll.invalid') : `-> ${newScore}`}
           </div>
         </div>
 
@@ -145,7 +147,7 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
             className="score-all-btn cancel"
             onClick={onCancel}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
 
           <div className="score-all-nav">
@@ -156,7 +158,7 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
               onMouseDown={preventFocusLoss}
               disabled={isFirst}
             >
-              ← Prev
+              {t('scoreAll.prev')}
             </button>
             {isLast ? (
               <button
@@ -166,7 +168,7 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
                 onMouseDown={preventFocusLoss}
                 disabled={!isValid}
               >
-                Finish{changesCount > 0 ? ` (${changesCount})` : ''}
+                {changesCount > 0 ? t('scoreAll.finishWithCount', { count: changesCount }) : t('scoreAll.finish')}
               </button>
             ) : (
               <button
@@ -176,7 +178,7 @@ export function ScoreAllModal({ isOpen, players, onApply, onCancel }: ScoreAllMo
                 onMouseDown={preventFocusLoss}
                 disabled={!isValid}
               >
-                Next →
+                {t('scoreAll.next')}
               </button>
             )}
           </div>

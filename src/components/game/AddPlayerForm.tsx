@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import type { FocusEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import TextInput from '../ui/TextInput';
 import './AddPlayerForm.css';
@@ -9,6 +10,7 @@ interface AddPlayerFormProps {
 }
 
 export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,7 +36,7 @@ export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
-        Add Player
+        {t('addPlayer.addPlayer')}
       </button>
     );
   }
@@ -51,13 +53,13 @@ export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
         value={name}
         onChange={setName}
         onFocus={handleFocus}
-        placeholder="Player name"
+        placeholder={t('addPlayer.playerNamePlaceholder')}
         className="add-player-input"
         autoFocus
         maxLength={50}
       />
       <button type="submit" className="add-player-submit" disabled={!name.trim()}>
-        Add
+        {t('common.add')}
       </button>
       <button
         type="button"
@@ -67,7 +69,7 @@ export default function AddPlayerForm({ onAdd }: AddPlayerFormProps) {
           setIsExpanded(false);
         }}
       >
-        Cancel
+        {t('common.cancel')}
       </button>
     </form>
   );

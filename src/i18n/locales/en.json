@@ -1,0 +1,129 @@
+{
+  "common": {
+    "copy": "Copy",
+    "add": "Add",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "reset": "Reset",
+    "done": "Done",
+    "clear": "Clear",
+    "error": "Error",
+    "loading": "Loading...",
+    "share": "Share"
+  },
+  "home": {
+    "title": "scorekeepr",
+    "subtitle": "Simple real-time score tracking for card games",
+    "gameCreated": "Game Created!",
+    "shareWithViewers": "Share with viewers",
+    "viewerLinkDescription": "Anyone with this link can watch the scores",
+    "adminLink": "Admin link (keep private!)",
+    "adminLinkDescription": "Only you should have this link to edit scores",
+    "startKeepingScore": "Start Keeping Score",
+    "createAnotherGame": "Create Another Game",
+    "recentGames": "Recent Games",
+    "recentGamesSubtitle": "Active in the last hour",
+    "player": "{{count}} player",
+    "player_plural": "{{count}} players"
+  },
+  "createGame": {
+    "gameName": "Game Name",
+    "gameNamePlaceholder": "e.g., Friday Night Dutch",
+    "players": "Players ({{count}})",
+    "playerPlaceholder": "Player {{number}}",
+    "addAnotherPlayer": "Add another player...",
+    "creating": "Creating...",
+    "createGame": "Create Game",
+    "minPlayersHint": "Add at least 2 players to start",
+    "removePlayer": "Remove player {{number}}"
+  },
+  "game": {
+    "loadingGame": "Loading game...",
+    "createNewGame": "Create a new game",
+    "gameNotFound": "Game Not Found",
+    "gameNotFoundDescription": "This game may have expired or doesn't exist.",
+    "invalidAdminLink": "Invalid Admin Link",
+    "invalidAdminDescription": "You don't have permission to edit this game.",
+    "viewAsSpectator": "View as spectator",
+    "linkCopied": "Link copied",
+    "nothingToUndo": "Nothing to undo",
+    "actionUndone": "Action undone",
+    "scoresReset": "Scores reset",
+    "dragHint": "Drag to reorder or remove players",
+    "viewingLiveScores": "Viewing live scores",
+    "followScores": "Follow the scores for {{gameName}}"
+  },
+  "gameHeader": {
+    "gameNamePlaceholder": "Game name",
+    "undoLastAction": "Undo last action",
+    "copyViewerLink": "Copy viewer link",
+    "resetAllScores": "Reset all scores"
+  },
+  "sortOrder": {
+    "label": "Viewer sort order:",
+    "highToLow": "High to Low",
+    "lowToHigh": "Low to High",
+    "custom": "Custom",
+    "scoreAll": "Score All"
+  },
+  "addPlayer": {
+    "addPlayer": "Add Player",
+    "playerNamePlaceholder": "Player name"
+  },
+  "scoreAll": {
+    "inputPlaceholder": "+10, -5, 42...",
+    "invalid": "Invalid",
+    "preview": "-> {{score}}",
+    "prev": "<- Prev",
+    "next": "Next ->",
+    "finish": "Finish",
+    "finishWithCount": "Finish ({{count}})"
+  },
+  "confirmModal": {
+    "resetAllScores": "Reset All Scores",
+    "resetConfirmMessage": "Are you sure you want to reset all player scores to zero? This action can be undone."
+  },
+  "scoreEditor": {
+    "placeholder": "52, +12, -4, *2",
+    "invalidFormat": "Invalid format",
+    "invalidInput": "Invalid input"
+  },
+  "historyFeed": {
+    "title": "What's Happening",
+    "emptyState": "Notable events will appear here"
+  },
+  "scoreGraph": {
+    "emptyState": "Score history will appear here"
+  },
+  "historyEvents": {
+    "tieWithOne": "It's a tie! {{playerName}} joined {{otherPlayer}} at the top!",
+    "tieWithMany": "{{playerName}} joined the tie for first!",
+    "lastToFirst": "{{playerName}} rocketed from last to first!",
+    "firstToLast": "{{playerName}} tumbled from first to last!",
+    "snatchedLead": "{{playerName}} snatched the lead from {{previousLeader}}!",
+    "takesLead": "{{playerName}} takes the lead!",
+    "slippedToLast": "{{playerName}} slipped to last place",
+    "climbedSpots": "{{playerName}} climbed {{count}} spots!",
+    "droppedSpots": "{{playerName}} dropped {{count}} spots"
+  },
+  "consent": {
+    "message": "We use analytics to improve your experience. No personal data is collected.",
+    "decline": "Decline",
+    "accept": "Accept"
+  },
+  "relativeTime": {
+    "justNow": "just now",
+    "secondsAgo": "{{count}}s ago",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "earlier": "earlier",
+    "oneMinAgo": "1 min ago",
+    "minsAgo": "{{count}} mins ago",
+    "oneHourAgo": "1 hour ago",
+    "hoursAgoLong": "{{count}} hours ago"
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Francais"
+  }
+}

@@ -52,10 +52,12 @@
 
 /* Footer */
 .game-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-top: 2rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);
-  text-align: center;
 }
 
 .viewer-indicator {
@@ -152,8 +154,8 @@
 /* Admin footer */
 .admin-footer {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
   margin-top: 2rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);

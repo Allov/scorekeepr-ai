@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import './EditToolbar.css';
 
 interface EditToolbarProps {
@@ -7,6 +8,7 @@ interface EditToolbarProps {
 }
 
 export default function EditToolbar({ onDone }: EditToolbarProps) {
+  const { t } = useTranslation();
   const [bottomOffset, setBottomOffset] = useState(0);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function EditToolbar({ onDone }: EditToolbarProps) {
         onMouseDown={(e) => e.preventDefault()}
         onClick={onDone}
       >
-        Done
+        {t('common.done')}
       </button>
     </div>,
     document.body

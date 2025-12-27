@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getConsentStatus, setConsentStatus, type ConsentStatus } from '../utils/consent';
 import { enableAnalytics } from '../firebase/config';
 import './ConsentBanner.css';
 
 export default function ConsentBanner() {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<ConsentStatus>('pending');
   const [visible, setVisible] = useState(false);
 
@@ -42,14 +44,14 @@ export default function ConsentBanner() {
     <div className="consent-banner">
       <div className="consent-content">
         <p>
-          We use analytics to improve your experience. No personal data is collected.
+          {t('consent.message')}
         </p>
         <div className="consent-buttons">
           <button className="consent-btn consent-btn-decline" onClick={handleDecline}>
-            Decline
+            {t('consent.decline')}
           </button>
           <button className="consent-btn consent-btn-accept" onClick={handleAccept}>
-            Accept
+            {t('consent.accept')}
           </button>
         </div>
       </div>

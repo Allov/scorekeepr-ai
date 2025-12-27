@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useGameRealtime } from '../hooks/useGameRealtime';
 import {
   updatePlayerScore,
@@ -31,6 +32,7 @@ import {
 import ConfirmModal from '../components/game/ConfirmModal';
 import { ScoreAllModal } from '../components/game/ScoreAllModal';
 import Toast from '../components/Toast';
+import LanguageSelector from '../components/LanguageSelector';
 import { useToast } from '../hooks/useToast';
 import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
@@ -41,6 +43,7 @@ import AddPlayerForm from '../components/game/AddPlayerForm';
 import './GamePage.css';
 
 export default function GameAdminPage() {
+  const { t } = useTranslation();
   const { gameId, adminToken } = useParams<{ gameId: string; adminToken: string }>();
   const {
     game,
@@ -139,7 +142,7 @@ export default function GameAdminPage() {
     try {
       await navigator.clipboard.writeText(text);
       trackLinkCopied('viewer');
-      showToast('Link copied');
+      showToast(t('game.linkCopied'));
     } catch {
       const textArea = document.createElement('textarea');
       textArea.value = text;
@@ -148,7 +151,7 @@ export default function GameAdminPage() {
       document.execCommand('copy');
       document.body.removeChild(textArea);
       trackLinkCopied('viewer');
-      showToast('Link copied');
+      showToast(t('game.linkCopied'));
     }
   };
 
@@ -160,7 +163,7 @@ export default function GameAdminPage() {
     try {
       await navigator.share({
         title: game.name,
-        text: `Follow the scores for ${game.name}`,
+        text: t('game.followScores', { gameName: game.name }),
         url: viewerUrl,
       });
       trackNativeShare('admin');
@@ -182,15 +185,15 @@ export default function GameAdminPage() {
     try {
       const undoneEntry = await undoLastAction(gameId, adminToken);
       if (!undoneEntry) {
-        setUpdateError('Nothing to undo');
+        setUpdateError(t('game.nothingToUndo'));
       } else {
         trackUndoAction();
-        showToast('Action undone');
+        showToast(t('game.actionUndone'));
       }
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to undo');
     }
-  }, [gameId, adminToken, showToast]);
+  }, [gameId, adminToken, showToast, t]);
 
   const canUndo = game?.history && game.history.length > 0;
 
@@ -203,11 +206,11 @@ export default function GameAdminPage() {
     try {
       await resetAllScores(gameId, adminToken);
       trackScoresReset(orderedPlayers.length);
-      showToast('Scores reset');
+      showToast(t('game.scoresReset'));
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Failed to reset scores');
     }
-  }, [gameId, adminToken, orderedPlayers.length, showToast]);
+  }, [gameId, adminToken, orderedPlayers.length, showToast, t]);
 
   const handleScoreAllApply = useCallback(async (updates: Array<{ playerId: string; newScore: number }>) => {
     if (!gameId || !adminToken) return;
@@ -267,7 +270,7 @@ export default function GameAdminPage() {
       <div className="game-page">
         <div className="container">
           <div className="loading-state">
-            <p>Loading game...</p>
+            <p>{t('game.loadingGame')}</p>
           </div>
         </div>
       </div>
@@ -279,9 +282,9 @@ export default function GameAdminPage() {
       <div className="game-page">
         <div className="container">
           <div className="error-state">
-            <h2>Error</h2>
+            <h2>{t('common.error')}</h2>
             <p>{error.message}</p>
-            <Link to="/" className="back-link">Create a new game</Link>
+            <Link to="/" className="back-link">{t('game.createNewGame')}</Link>
           </div>
         </div>
       </div>
@@ -293,9 +296,9 @@ export default function GameAdminPage() {
       <div className="game-page">
         <div className="container">
           <div className="not-found-state">
-            <h2>Game Not Found</h2>
-            <p>This game may have expired or doesn't exist.</p>
-            <Link to="/" className="back-link">Create a new game</Link>
+            <h2>{t('game.gameNotFound')}</h2>
+            <p>{t('game.gameNotFoundDescription')}</p>
+            <Link to="/" className="back-link">{t('game.createNewGame')}</Link>
           </div>
         </div>
       </div>
@@ -307,9 +310,9 @@ export default function GameAdminPage() {
       <div className="game-page">
         <div className="container">
           <div className="error-state">
-            <h2>Invalid Admin Link</h2>
-            <p>You don't have permission to edit this game.</p>
-            <Link to={`/game/${gameId}`} className="back-link">View as spectator</Link>
+            <h2>{t('game.invalidAdminLink')}</h2>
+            <p>{t('game.invalidAdminDescription')}</p>
+            <Link to={`/game/${gameId}`} className="back-link">{t('game.viewAsSpectator')}</Link>
           </div>
         </div>
       </div>
@@ -357,15 +360,16 @@ export default function GameAdminPage() {
         <AddPlayerForm onAdd={handleAddPlayer} />
 
         <footer className="admin-footer">
-          <span className="edit-hint">Drag to reorder or remove players</span>
+          <span className="edit-hint">{t('game.dragHint')}</span>
+          <LanguageSelector />
         </footer>
 
         <ConfirmModal
           isOpen={showResetConfirm}
-          title="Reset All Scores"
-          message="Are you sure you want to reset all player scores to zero? This action can be undone."
-          confirmLabel="Reset"
-          cancelLabel="Cancel"
+          title={t('confirmModal.resetAllScores')}
+          message={t('confirmModal.resetConfirmMessage')}
+          confirmLabel={t('common.reset')}
+          cancelLabel={t('common.cancel')}
           onConfirm={handleReset}
           onCancel={() => setShowResetConfirm(false)}
           variant="danger"

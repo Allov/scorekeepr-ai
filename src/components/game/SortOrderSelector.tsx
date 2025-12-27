@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { SortOrder } from '../../firebase/types';
 import './SortOrderSelector.css';
 
@@ -7,16 +8,18 @@ interface SortOrderSelectorProps {
   onScoreAll?: () => void;
 }
 
-const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
-  { value: 'high-to-low', label: 'High to Low' },
-  { value: 'low-to-high', label: 'Low to High' },
-  { value: 'custom', label: 'Custom' },
+const SORT_OPTIONS: { value: SortOrder; labelKey: string }[] = [
+  { value: 'high-to-low', labelKey: 'sortOrder.highToLow' },
+  { value: 'low-to-high', labelKey: 'sortOrder.lowToHigh' },
+  { value: 'custom', labelKey: 'sortOrder.custom' },
 ];
 
 export default function SortOrderSelector({ value, onChange, onScoreAll }: SortOrderSelectorProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="sort-order-selector">
-      <label className="sort-order-label">Viewer sort order:</label>
+      <label className="sort-order-label">{t('sortOrder.label')}</label>
       <div className="sort-order-options">
         {SORT_OPTIONS.map((option) => (
           <button
@@ -25,7 +28,7 @@ export default function SortOrderSelector({ value, onChange, onScoreAll }: SortO
             className={`sort-order-btn ${value === option.value ? 'active' : ''}`}
             onClick={() => onChange(option.value)}
           >
-            {option.label}
+            {t(option.labelKey)}
           </button>
         ))}
       </div>
@@ -35,7 +38,7 @@ export default function SortOrderSelector({ value, onChange, onScoreAll }: SortO
           className="score-all-action-btn"
           onClick={onScoreAll}
         >
-          Score All
+          {t('sortOrder.scoreAll')}
         </button>
       )}
     </div>

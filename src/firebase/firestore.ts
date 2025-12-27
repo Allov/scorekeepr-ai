@@ -132,7 +132,7 @@ export async function updatePlayerScore(
   const newSnapshot = createScoreSnapshot(updatedPlayers);
 
   // Generate description for notable events
-  const description = generateEventDescription(
+  const eventResult = generateEventDescription(
     player.name,
     playerId,
     previousSnapshot,
@@ -150,7 +150,11 @@ export async function updatePlayerScore(
     previousValue: previousScore,
     newValue: newScore,
     scoreSnapshot: newSnapshot,
-    ...(description && { description }),
+    ...(eventResult && {
+      description: eventResult.description,
+      descriptionKey: eventResult.descriptionKey,
+      descriptionParams: eventResult.descriptionParams,
+    }),
   };
 
   // Keep history bounded
@@ -549,21 +553,21 @@ export async function updateAllPlayerScores(
   const newSnapshot = createScoreSnapshot(updatedPlayers);
 
   // Find the most notable event from all updated players
-  let description: string | undefined;
+  let eventResult: { description: string; descriptionKey: string; descriptionParams: Record<string, string | number> } | undefined;
   for (const update of updates) {
     const player = game.players.find((p) => p.id === update.playerId);
     if (player) {
-      const eventDescription = generateEventDescription(
+      const result = generateEventDescription(
         player.name,
         player.id,
         previousSnapshot,
         newSnapshot,
         game.players
       );
-      if (eventDescription) {
-        description = eventDescription;
+      if (result) {
+        eventResult = result;
         // Prioritize lead changes and dramatic moves
-        if (eventDescription.includes('lead') || eventDescription.includes('first')) {
+        if (result.descriptionKey.includes('Lead') || result.descriptionKey.includes('first') || result.descriptionKey === 'takesLead' || result.descriptionKey === 'snatchedLead') {
           break;
         }
       }
@@ -578,7 +582,11 @@ export async function updateAllPlayerScores(
     previousValue: previousSnapshot,
     newValue: newSnapshot,
     scoreSnapshot: newSnapshot,
-    ...(description && { description }),
+    ...(eventResult && {
+      description: eventResult.description,
+      descriptionKey: eventResult.descriptionKey,
+      descriptionParams: eventResult.descriptionParams,
+    }),
   };
 
   const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);

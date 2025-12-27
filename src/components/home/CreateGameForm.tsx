@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import type { FormEvent, KeyboardEvent, FocusEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import TextInput from '../ui/TextInput';
 import './CreateGameForm.css';
@@ -10,6 +11,7 @@ interface CreateGameFormProps {
 }
 
 export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormProps) {
+  const { t } = useTranslation();
   const [gameName, setGameName] = useState('');
   const [playerNames, setPlayerNames] = useState<string[]>(['', '']);
   const [newPlayerName, setNewPlayerName] = useState('');
@@ -62,21 +64,21 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
   return (
     <form className="create-game-form" onSubmit={handleSubmit}>
       <div className="form-group">
-        <label htmlFor="gameName">Game Name</label>
+        <label htmlFor="gameName">{t('createGame.gameName')}</label>
         <TextInput
           id="gameName"
           type="text"
           value={gameName}
           onChange={setGameName}
           onFocus={handleFocus}
-          placeholder="e.g., Friday Night Dutch"
+          placeholder={t('createGame.gameNamePlaceholder')}
           autoComplete="off"
           disabled={isLoading}
         />
       </div>
 
       <div className="form-group">
-        <label>Players ({validPlayerCount})</label>
+        <label>{t('createGame.players', { count: validPlayerCount })}</label>
         <div className="player-list">
           {playerNames.map((name, index) => (
             <div key={index} className="player-input-row">
@@ -85,7 +87,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
                 value={name}
                 onChange={(value) => updatePlayerName(index, value)}
                 onFocus={handleFocus}
-                placeholder={`Player ${index + 1}`}
+                placeholder={t('createGame.playerPlaceholder', { number: index + 1 })}
                 autoComplete="off"
                 disabled={isLoading}
               />
@@ -95,7 +97,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
                   className="remove-player-btn"
                   onClick={() => removePlayer(index)}
                   disabled={isLoading}
-                  aria-label={`Remove player ${index + 1}`}
+                  aria-label={t('createGame.removePlayer', { number: index + 1 })}
                 >
                   ×
                 </button>
@@ -112,7 +114,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
             onChange={setNewPlayerName}
             onFocus={handleFocus}
             onKeyDown={handleNewPlayerKeyDown}
-            placeholder="Add another player..."
+            placeholder={t('createGame.addAnotherPlayer')}
             autoComplete="off"
             disabled={!canAddPlayer || isLoading}
           />
@@ -122,7 +124,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
             onClick={addPlayer}
             disabled={!canAddPlayer || !newPlayerName.trim() || isLoading}
           >
-            Add
+            {t('common.add')}
           </button>
         </div>
       </div>
@@ -132,11 +134,11 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
         className="submit-btn"
         disabled={!canSubmit}
       >
-        {isLoading ? 'Creating...' : 'Create Game'}
+        {isLoading ? t('createGame.creating') : t('createGame.createGame')}
       </button>
 
       {validPlayerCount < 2 && (
-        <p className="form-hint">Add at least 2 players to start</p>
+        <p className="form-hint">{t('createGame.minPlayersHint')}</p>
       )}
     </form>
   );

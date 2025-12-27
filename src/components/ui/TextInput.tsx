@@ -1,5 +1,6 @@
 import { forwardRef, useState } from 'react';
 import type { InputHTMLAttributes } from 'react';
+import { useTranslation } from 'react-i18next';
 import './TextInput.css';
 
 interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
@@ -10,6 +11,7 @@ interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'on
 
 const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
   ({ value, onChange, showClearButton = true, className = '', onFocus, onBlur, ...props }, ref) => {
+    const { t } = useTranslation();
     const [isFocused, setIsFocused] = useState(false);
 
     const handleClear = () => {
@@ -49,7 +51,7 @@ const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
             className="text-input-clear"
             onMouseDown={(e) => e.preventDefault()}
             onClick={handleClear}
-            aria-label="Clear"
+            aria-label={t('common.clear')}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm2.828 4.172a.5.5 0 0 1 0 .707L8.707 8l2.121 2.121a.5.5 0 0 1-.707.707L8 8.707l-2.121 2.121a.5.5 0 0 1-.707-.707L7.293 8 5.172 5.879a.5.5 0 0 1 .707-.707L8 7.293l2.121-2.121a.5.5 0 0 1 .707 0z"/>

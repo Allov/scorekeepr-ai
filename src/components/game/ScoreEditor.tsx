@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { KeyboardEvent, FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { parseScoreInput, isValidScoreInput, getScorePreview } from '../../utils/scoreParser';
 import './ScoreEditor.css';
 
@@ -10,6 +11,7 @@ interface ScoreEditorProps {
 }
 
 export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreEditorProps) {
+  const { t } = useTranslation();
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,13 +40,13 @@ export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreE
     }
 
     if (!isValidScoreInput(value)) {
-      setError('Invalid format');
+      setError(t('scoreEditor.invalidFormat'));
       return;
     }
 
     const newScore = parseScoreInput(value, currentScore);
     if (newScore === null) {
-      setError('Invalid input');
+      setError(t('scoreEditor.invalidInput'));
       return;
     }
 
@@ -76,7 +78,7 @@ export default function ScoreEditor({ currentScore, onSubmit, onCancel }: ScoreE
           }}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
-          placeholder="52, +12, -4, *2"
+          placeholder={t('scoreEditor.placeholder')}
           className={`score-editor-input ${error ? 'has-error' : ''}`}
           autoComplete="off"
           autoCorrect="off"

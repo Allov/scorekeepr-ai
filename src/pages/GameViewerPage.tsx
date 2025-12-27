@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useGameRealtime } from '../hooks/useGameRealtime';
 import { useToast } from '../hooks/useToast';
 import { trackGameViewed, trackLinkCopied, trackNativeShare } from '../firebase/analytics';
@@ -8,9 +9,11 @@ import AnimatedPlayerList from '../components/game/AnimatedPlayerList';
 import ScoreGraph from '../components/game/ScoreGraph';
 import HistoryFeed from '../components/game/HistoryFeed';
 import Toast from '../components/Toast';
+import LanguageSelector from '../components/LanguageSelector';
 import './GamePage.css';
 
 export default function GameViewerPage() {
+  const { t } = useTranslation();
   const { gameId } = useParams<{ gameId: string }>();
   const { game, sortedPlayers, loading, error } = useGameRealtime(gameId);
   const hasTrackedView = useRef(false);
@@ -31,7 +34,7 @@ export default function GameViewerPage() {
     try {
       await navigator.clipboard.writeText(viewerUrl);
       trackLinkCopied('viewer');
-      showToast('Link copied');
+      showToast(t('game.linkCopied'));
     } catch (err) {
       console.error('Failed to copy:', err);
     }
@@ -42,7 +45,7 @@ export default function GameViewerPage() {
       try {
         await navigator.share({
           title: game.name,
-          text: `Follow the scores for ${game.name}`,
+          text: t('game.followScores', { gameName: game.name }),
           url: viewerUrl,
         });
         trackNativeShare('viewer');
@@ -59,7 +62,7 @@ export default function GameViewerPage() {
       <div className="game-page">
         <div className="container">
           <div className="loading-state">
-            <p>Loading game...</p>
+            <p>{t('game.loadingGame')}</p>
           </div>
         </div>
       </div>
@@ -71,9 +74,9 @@ export default function GameViewerPage() {
       <div className="game-page">
         <div className="container">
           <div className="error-state">
-            <h2>Error</h2>
+            <h2>{t('common.error')}</h2>
             <p>{error.message}</p>
-            <Link to="/" className="back-link">Create a new game</Link>
+            <Link to="/" className="back-link">{t('game.createNewGame')}</Link>
           </div>
         </div>
       </div>
@@ -85,9 +88,9 @@ export default function GameViewerPage() {
       <div className="game-page">
         <div className="container">
           <div className="not-found-state">
-            <h2>Game Not Found</h2>
-            <p>This game may have expired or doesn't exist.</p>
-            <Link to="/" className="back-link">Create a new game</Link>
+            <h2>{t('game.gameNotFound')}</h2>
+            <p>{t('game.gameNotFoundDescription')}</p>
+            <Link to="/" className="back-link">{t('game.createNewGame')}</Link>
           </div>
         </div>
       </div>
@@ -111,7 +114,8 @@ export default function GameViewerPage() {
         />
         <HistoryFeed history={game.history} />
         <footer className="game-footer">
-          <span className="viewer-indicator">Viewing live scores</span>
+          <span className="viewer-indicator">{t('game.viewingLiveScores')}</span>
+          <LanguageSelector />
         </footer>
 
         <Toast message={toastMessage} isVisible={toastVisible} onHide={hideToast} />

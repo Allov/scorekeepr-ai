@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { HistoryEntry, Player, SortOrder } from '../../firebase/types';
 import './ScoreGraph.css';
 
@@ -29,6 +30,8 @@ function getPlayerColor(index: number): string {
 }
 
 export default function ScoreGraph({ players, history, sortOrder }: ScoreGraphProps) {
+  const { t } = useTranslation();
+
   // Build data points from history
   const dataPoints = useMemo((): DataPoint[] => {
     if (history.length === 0) {
@@ -143,7 +146,7 @@ export default function ScoreGraph({ players, history, sortOrder }: ScoreGraphPr
   if (dataPoints.length < 2) {
     return (
       <div className="score-graph score-graph-empty">
-        <p>Score history will appear here</p>
+        <p>{t('scoreGraph.emptyState')}</p>
       </div>
     );
   }

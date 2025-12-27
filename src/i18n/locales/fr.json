@@ -1,0 +1,129 @@
+{
+  "common": {
+    "copy": "Copier",
+    "add": "Ajouter",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "reset": "Réinitialiser",
+    "done": "Terminer",
+    "clear": "Effacer",
+    "error": "Erreur",
+    "loading": "Chargement...",
+    "share": "Partager"
+  },
+  "home": {
+    "title": "scorekeepr",
+    "subtitle": "Suivi des scores en temps réel pour jeux de cartes",
+    "gameCreated": "Partie créée !",
+    "shareWithViewers": "Partager avec les spectateurs",
+    "viewerLinkDescription": "Toute personne avec ce lien peut suivre les scores",
+    "adminLink": "Lien admin (gardez-le privé !)",
+    "adminLinkDescription": "Vous seul devez avoir ce lien pour modifier les scores",
+    "startKeepingScore": "Commencer à compter",
+    "createAnotherGame": "Créer une autre partie",
+    "recentGames": "Parties récentes",
+    "recentGamesSubtitle": "Actives dans la dernière heure",
+    "player": "{{count}} joueur",
+    "player_plural": "{{count}} joueurs"
+  },
+  "createGame": {
+    "gameName": "Nom de la partie",
+    "gameNamePlaceholder": "ex: Belote du vendredi",
+    "players": "Joueurs ({{count}})",
+    "playerPlaceholder": "Joueur {{number}}",
+    "addAnotherPlayer": "Ajouter un joueur...",
+    "creating": "Création...",
+    "createGame": "Créer la partie",
+    "minPlayersHint": "Ajoutez au moins 2 joueurs pour commencer",
+    "removePlayer": "Supprimer le joueur {{number}}"
+  },
+  "game": {
+    "loadingGame": "Chargement de la partie...",
+    "createNewGame": "Créer une nouvelle partie",
+    "gameNotFound": "Partie introuvable",
+    "gameNotFoundDescription": "Cette partie a peut-être expiré ou n'existe pas.",
+    "invalidAdminLink": "Lien admin invalide",
+    "invalidAdminDescription": "Vous n'avez pas la permission de modifier cette partie.",
+    "viewAsSpectator": "Voir en tant que spectateur",
+    "linkCopied": "Lien copié",
+    "nothingToUndo": "Rien à annuler",
+    "actionUndone": "Action annulée",
+    "scoresReset": "Scores réinitialisés",
+    "dragHint": "Glissez pour réordonner ou supprimer des joueurs",
+    "viewingLiveScores": "Scores en direct",
+    "followScores": "Suivez les scores de {{gameName}}"
+  },
+  "gameHeader": {
+    "gameNamePlaceholder": "Nom de la partie",
+    "undoLastAction": "Annuler la dernière action",
+    "copyViewerLink": "Copier le lien spectateur",
+    "resetAllScores": "Réinitialiser tous les scores"
+  },
+  "sortOrder": {
+    "label": "Tri pour les spectateurs :",
+    "highToLow": "Décroissant",
+    "lowToHigh": "Croissant",
+    "custom": "Personnalisé",
+    "scoreAll": "Scorer tous"
+  },
+  "addPlayer": {
+    "addPlayer": "Ajouter un joueur",
+    "playerNamePlaceholder": "Nom du joueur"
+  },
+  "scoreAll": {
+    "inputPlaceholder": "+10, -5, 42...",
+    "invalid": "Invalide",
+    "preview": "→ {{score}}",
+    "prev": "← Préc",
+    "next": "Suiv →",
+    "finish": "Terminer",
+    "finishWithCount": "Terminer ({{count}})"
+  },
+  "confirmModal": {
+    "resetAllScores": "Réinitialiser tous les scores",
+    "resetConfirmMessage": "Êtes-vous sûr de vouloir remettre tous les scores à zéro ? Cette action peut être annulée."
+  },
+  "scoreEditor": {
+    "placeholder": "52, +12, -4, *2",
+    "invalidFormat": "Format invalide",
+    "invalidInput": "Saisie invalide"
+  },
+  "historyFeed": {
+    "title": "En ce moment",
+    "emptyState": "Les événements notables apparaîtront ici"
+  },
+  "scoreGraph": {
+    "emptyState": "L'historique des scores apparaîtra ici"
+  },
+  "historyEvents": {
+    "tieWithOne": "Égalité ! {{playerName}} rejoint {{otherPlayer}} en tête !",
+    "tieWithMany": "{{playerName}} rejoint l'égalité pour la première place !",
+    "lastToFirst": "{{playerName}} passe de dernier à premier !",
+    "firstToLast": "{{playerName}} chute de premier à dernier !",
+    "snatchedLead": "{{playerName}} prend la tête à {{previousLeader}} !",
+    "takesLead": "{{playerName}} prend la tête !",
+    "slippedToLast": "{{playerName}} glisse à la dernière place",
+    "climbedSpots": "{{playerName}} grimpe de {{count}} places !",
+    "droppedSpots": "{{playerName}} chute de {{count}} places"
+  },
+  "consent": {
+    "message": "Nous utilisons des analyses pour améliorer votre expérience. Aucune donnée personnelle n'est collectée.",
+    "decline": "Refuser",
+    "accept": "Accepter"
+  },
+  "relativeTime": {
+    "justNow": "à l'instant",
+    "secondsAgo": "il y a {{count}}s",
+    "minutesAgo": "il y a {{count}}m",
+    "hoursAgo": "il y a {{count}}h",
+    "earlier": "plus tôt",
+    "oneMinAgo": "il y a 1 min",
+    "minsAgo": "il y a {{count}} mins",
+    "oneHourAgo": "il y a 1 heure",
+    "hoursAgoLong": "il y a {{count}} heures"
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français"
+  }
+}

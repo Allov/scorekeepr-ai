@@ -16,6 +16,9 @@ export interface HistoryEntry {
   scoreSnapshot: Record<string, number>;
   // Optional description for notable events (lead changes, big jumps, etc.)
   description?: string;
+  // i18n-compatible description key and params
+  descriptionKey?: string;
+  descriptionParams?: Record<string, string | number>;
 }
 
 export interface Player {

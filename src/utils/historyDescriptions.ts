@@ -2,6 +2,12 @@ import type { Player } from '../firebase/types';
 
 type PositionMap = Record<string, number>;
 
+export interface EventDescriptionResult {
+  description: string;
+  descriptionKey: string;
+  descriptionParams: Record<string, string | number>;
+}
+
 /**
  * Calculate player positions (1-indexed) from a score snapshot
  * Ties get the same position (e.g., two players tied for 1st both get position 1)
@@ -44,6 +50,7 @@ function findPlayerAtPosition(
 
 /**
  * Generate a playful description for notable score events
+ * Returns both a fallback description string and i18n key/params for translation
  */
 export function generateEventDescription(
   playerName: string,
@@ -51,7 +58,7 @@ export function generateEventDescription(
   previousSnapshot: Record<string, number>,
   newSnapshot: Record<string, number>,
   players: Player[]
-): string | null {
+): EventDescriptionResult | null {
   const playerCount = players.length;
 
   // Need at least 2 players for position changes to be meaningful
@@ -72,45 +79,81 @@ export function generateEventDescription(
       .filter(p => p.id !== playerId)
       .map(p => p.name);
     if (otherLeaders.length === 1) {
-      return `It's a tie! ${playerName} joined ${otherLeaders[0]} at the top!`;
+      return {
+        description: `It's a tie! ${playerName} joined ${otherLeaders[0]} at the top!`,
+        descriptionKey: 'tieWithOne',
+        descriptionParams: { playerName, otherPlayer: otherLeaders[0] },
+      };
     }
-    return `${playerName} joined the tie for first!`;
+    return {
+      description: `${playerName} joined the tie for first!`,
+      descriptionKey: 'tieWithMany',
+      descriptionParams: { playerName },
+    };
   }
 
   // Last to first (most dramatic)
   if (prevPos === playerCount && newPos === 1 && playerCount > 2) {
-    return `${playerName} rocketed from last to first!`;
+    return {
+      description: `${playerName} rocketed from last to first!`,
+      descriptionKey: 'lastToFirst',
+      descriptionParams: { playerName },
+    };
   }
 
   // First to last (dramatic fall)
   if (prevPos === 1 && newPos === playerCount && playerCount > 2) {
-    return `${playerName} tumbled from first to last!`;
+    return {
+      description: `${playerName} tumbled from first to last!`,
+      descriptionKey: 'firstToLast',
+      descriptionParams: { playerName },
+    };
   }
 
   // Took the lead (not tied)
   if (newPos === 1 && prevPos !== 1) {
     const prevLeader = findPlayerAtPosition(prevPositions, 1, players);
     if (prevLeader && prevLeader !== playerName) {
-      return `${playerName} snatched the lead from ${prevLeader}!`;
+      return {
+        description: `${playerName} snatched the lead from ${prevLeader}!`,
+        descriptionKey: 'snatchedLead',
+        descriptionParams: { playerName, previousLeader: prevLeader },
+      };
     }
-    return `${playerName} takes the lead!`;
+    return {
+      description: `${playerName} takes the lead!`,
+      descriptionKey: 'takesLead',
+      descriptionParams: { playerName },
+    };
   }
 
   // Fell to last
   if (newPos === playerCount && prevPos !== playerCount && playerCount > 2) {
-    return `${playerName} slipped to last place`;
+    return {
+      description: `${playerName} slipped to last place`,
+      descriptionKey: 'slippedToLast',
+      descriptionParams: { playerName },
+    };
   }
 
   // Big position jump (3+ spots up)
   const jump = prevPos - newPos;
   if (jump >= 3) {
-    return `${playerName} climbed ${jump} spots!`;
+    return {
+      description: `${playerName} climbed ${jump} spots!`,
+      descriptionKey: 'climbedSpots',
+      descriptionParams: { playerName, count: jump },
+    };
   }
 
   // Big position drop (3+ spots down)
   const drop = newPos - prevPos;
   if (drop >= 3) {
-    return `${playerName} dropped ${drop} spots`;
+    return {
+      description: `${playerName} dropped ${drop} spots`,
+      descriptionKey: 'droppedSpots',
+      descriptionParams: { playerName, count: drop },
+    };
   }
 
   return null; // Not notable enough
