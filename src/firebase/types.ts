@@ -2,7 +2,7 @@ import { Timestamp } from 'firebase/firestore';
 
 export type SortOrder = 'high-to-low' | 'low-to-high' | 'custom';
 
-export type HistoryActionType = 'score_change' | 'name_change' | 'game_name_change' | 'reorder';
+export type HistoryActionType = 'score_change' | 'name_change' | 'game_name_change' | 'reorder' | 'reset';
 
 export interface HistoryEntry {
   id: string;
@@ -10,8 +10,8 @@ export interface HistoryEntry {
   action: HistoryActionType;
   playerId?: string;
   playerName?: string;
-  previousValue: string | number | string[];
-  newValue: string | number | string[];
+  previousValue: string | number | string[] | Record<string, number>;
+  newValue: string | number | string[] | Record<string, number>;
   // Snapshot of all player scores at this point in time
   scoreSnapshot: Record<string, number>;
 }

@@ -11,6 +11,7 @@ interface GameHeaderProps {
   canShare?: boolean;
   onUndo?: () => void;
   canUndo?: boolean;
+  onReset?: () => void;
 }
 
 export default function GameHeader({
@@ -22,6 +23,7 @@ export default function GameHeader({
   canShare,
   onUndo,
   canUndo,
+  onReset,
 }: GameHeaderProps) {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -69,8 +71,8 @@ export default function GameHeader({
               aria-label="Undo last action"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="1 4 1 10 7 10"></polyline>
-                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                <path d="M3 7v6h6"></path>
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6.36 2.64L3 13"></path>
               </svg>
             </button>
           )}
@@ -102,6 +104,20 @@ export default function GameHeader({
                 <circle cx="18" cy="19" r="3"></circle>
                 <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
                 <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+            </button>
+          )}
+          {onReset && (
+            <button
+              type="button"
+              className="header-action-btn"
+              onClick={onReset}
+              title="Reset all scores"
+              aria-label="Reset all scores"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
               </svg>
             </button>
           )}

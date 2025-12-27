@@ -425,6 +425,15 @@ export async function undoLastAction(
         .map((id) => playerMap.get(id))
         .filter((p): p is Player => p !== undefined);
       break;
+
+    case 'reset':
+      // Restore previous scores from the snapshot stored in previousValue
+      const previousScores = lastEntry.previousValue as Record<string, number>;
+      updatedPlayers = game.players.map((p) => ({
+        ...p,
+        score: previousScores[p.id] ?? p.score,
+      }));
+      break;
   }
 
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
@@ -435,6 +444,44 @@ export async function undoLastAction(
   });
 
   return lastEntry;
+}
+
+/**
+ * Resets all player scores to zero
+ */
+export async function resetAllScores(
+  gameId: string,
+  adminToken: string
+): Promise<void> {
+  const game = await getGame(gameId);
+
+  if (!game) {
+    throw new Error('Game not found');
+  }
+
+  if (game.adminToken !== adminToken) {
+    throw new Error('Invalid admin token');
+  }
+
+  const updatedPlayers = game.players.map((p) => ({ ...p, score: 0 }));
+
+  // Create history entry for the reset
+  const historyEntry: HistoryEntry = {
+    id: nanoid(8),
+    timestamp: Timestamp.now(),
+    action: 'reset',
+    previousValue: createScoreSnapshot(game.players),
+    newValue: createScoreSnapshot(updatedPlayers),
+    scoreSnapshot: createScoreSnapshot(updatedPlayers),
+  };
+
+  const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);
+
+  await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
+    players: updatedPlayers,
+    history: updatedHistory,
+    adminToken,
+  });
 }
 
 /**

@@ -13,3 +13,60 @@
 .player-list-empty p {
   margin: 0;
 }
+
+/* Trash drop zone - appears at bottom when dragging */
+.trash-drop-zone {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: rgba(220, 53, 69, 0.9);
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+  z-index: 1000;
+  animation: slide-up 0.2s ease-out;
+  backdrop-filter: blur(8px);
+}
+
+.trash-drop-zone.over {
+  background: rgba(200, 35, 51, 1);
+  padding: 1.5rem;
+}
+
+.trash-drop-zone svg {
+  flex-shrink: 0;
+}
+
+.trash-drop-zone.over svg {
+  transform: scale(1.2);
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Drag overlay styling */
+.drag-overlay-card {
+  opacity: 0.9;
+  transform: scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.drag-overlay-card .player-card {
+  border-radius: 12px;
+}

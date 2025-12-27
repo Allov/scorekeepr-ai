@@ -23,7 +23,7 @@
   cursor: grab;
   touch-action: none;
   flex-shrink: 0;
-  border-radius: 8px 0 0 8px;
+  border-radius: 12px 0 0 12px;
   background: var(--bg-tertiary);
   transition: color 0.2s, background-color 0.2s;
 }
@@ -40,8 +40,11 @@
 .sortable-card-content {
   flex: 1;
   min-width: 0;
+  display: flex;
 }
 
 .sortable-card-content .player-card {
+  flex: 1;
   border-radius: 0 12px 12px 0;
 }
+

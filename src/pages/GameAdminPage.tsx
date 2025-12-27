@@ -8,12 +8,17 @@ import {
   updateSortOrder,
   reorderPlayers,
   undoLastAction,
+  resetAllScores,
+  addPlayer,
+  removePlayer,
 } from '../firebase/firestore';
+import ConfirmModal from '../components/game/ConfirmModal';
 import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
 import GameHeader from '../components/game/GameHeader';
 import SortablePlayerList from '../components/game/SortablePlayerList';
 import SortOrderSelector from '../components/game/SortOrderSelector';
+import AddPlayerForm from '../components/game/AddPlayerForm';
 import './GamePage.css';
 
 export default function GameAdminPage() {
@@ -29,6 +34,7 @@ export default function GameAdminPage() {
   } = useGameRealtime(gameId);
   const [isValidAdmin, setIsValidAdmin] = useState<boolean | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   // Validate admin token
   useEffect(() => {
@@ -145,6 +151,43 @@ export default function GameAdminPage() {
 
   const canUndo = game?.history && game.history.length > 0;
 
+  const handleReset = useCallback(async () => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+    setShowResetConfirm(false);
+
+    try {
+      await resetAllScores(gameId, adminToken);
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to reset scores');
+    }
+  }, [gameId, adminToken]);
+
+  const handleAddPlayer = useCallback(async (playerName: string) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    try {
+      await addPlayer(gameId, adminToken, playerName);
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to add player');
+    }
+  }, [gameId, adminToken]);
+
+  const handleRemovePlayer = useCallback(async (playerId: string) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    try {
+      await removePlayer(gameId, adminToken, playerId);
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to remove player');
+    }
+  }, [gameId, adminToken]);
+
   if (loading) {
     return (
       <div className="game-page">
@@ -213,6 +256,7 @@ export default function GameAdminPage() {
           canShare={canShare}
           onUndo={handleUndo}
           canUndo={canUndo}
+          onReset={() => setShowResetConfirm(true)}
         />
 
         {updateError && (
@@ -230,9 +274,12 @@ export default function GameAdminPage() {
           players={orderedPlayers}
           onScoreUpdate={handleScoreUpdate}
           onNameUpdate={handlePlayerNameUpdate}
+          onRemove={handleRemovePlayer}
           onReorder={handleReorder}
           pendingPlayerIds={new Set(pendingUpdates.keys())}
         />
+
+        <AddPlayerForm onAdd={handleAddPlayer} />
 
         <div className="share-section">
           <h3>Share with viewers</h3>
@@ -264,6 +311,17 @@ export default function GameAdminPage() {
           <span className="admin-indicator">Admin mode</span>
           <span className="edit-hint">Drag to reorder, tap to edit names and scores</span>
         </footer>
+
+        <ConfirmModal
+          isOpen={showResetConfirm}
+          title="Reset All Scores"
+          message="Are you sure you want to reset all player scores to zero? This action can be undone."
+          confirmLabel="Reset"
+          cancelLabel="Cancel"
+          onConfirm={handleReset}
+          onCancel={() => setShowResetConfirm(false)}
+          variant="danger"
+        />
       </div>
     </div>
   );
