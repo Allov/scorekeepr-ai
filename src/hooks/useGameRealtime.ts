@@ -126,10 +126,18 @@ export function useGameRealtime(gameId: string | undefined): UseGameRealtimeResu
     return { ...serverGame, players: optimisticPlayers };
   }, [serverGame, pendingUpdates]);
 
-  // Memoize sorted players to avoid re-sorting on every render
+  // Memoize sorted players based on game's sortOrder setting
   const sortedPlayers = useMemo(() => {
     if (!game) return [];
-    return [...game.players].sort((a, b) => b.score - a.score);
+    switch (game.sortOrder) {
+      case 'low-to-high':
+        return [...game.players].sort((a, b) => a.score - b.score);
+      case 'custom':
+        return game.players; // Use the admin's custom order
+      case 'high-to-low':
+      default:
+        return [...game.players].sort((a, b) => b.score - a.score);
+    }
   }, [game]);
 
   // Players in their stored order (for admin drag-and-drop)

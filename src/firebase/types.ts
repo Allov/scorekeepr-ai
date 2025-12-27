@@ -1,5 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 
+export type SortOrder = 'high-to-low' | 'low-to-high' | 'custom';
+
 export interface Player {
   id: string;
   name: string;
@@ -13,6 +15,7 @@ export interface Game {
   createdAt: Timestamp;
   expiresAt: Timestamp;
   players: Player[];
+  sortOrder: SortOrder;
 }
 
 export interface GameData {
@@ -21,4 +24,5 @@ export interface GameData {
   createdAt: Timestamp;
   expiresAt: Timestamp;
   players: Player[];
+  sortOrder: SortOrder;
 }

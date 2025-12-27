@@ -21,6 +21,7 @@ import './PlayerList.css';
 interface SortablePlayerListProps {
   players: Player[];
   onScoreUpdate?: (playerId: string, newScore: number) => void;
+  onNameUpdate?: (playerId: string, newName: string) => void;
   onReorder: (playerIds: string[]) => void;
   pendingPlayerIds?: Set<string>;
 }
@@ -28,6 +29,7 @@ interface SortablePlayerListProps {
 export default function SortablePlayerList({
   players,
   onScoreUpdate,
+  onNameUpdate,
   onReorder,
   pendingPlayerIds,
 }: SortablePlayerListProps) {
@@ -88,6 +90,7 @@ export default function SortablePlayerList({
               rank={index + 1}
               isAdmin={true}
               onScoreUpdate={onScoreUpdate}
+              onNameUpdate={onNameUpdate}
               isPending={pendingPlayerIds?.has(player.id) ?? false}
             />
           ))}

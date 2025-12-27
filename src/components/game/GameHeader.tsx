@@ -1,15 +1,93 @@
+import { useState } from 'react';
+import InlineTextEditor from './InlineTextEditor';
 import './GameHeader.css';
 
 interface GameHeaderProps {
   gameName: string;
   isAdmin?: boolean;
+  onNameUpdate?: (newName: string) => void;
+  onQuickCopy?: () => void;
+  onShare?: () => void;
+  canShare?: boolean;
 }
 
-export default function GameHeader({ gameName, isAdmin }: GameHeaderProps) {
+export default function GameHeader({
+  gameName,
+  isAdmin,
+  onNameUpdate,
+  onQuickCopy,
+  onShare,
+  canShare,
+}: GameHeaderProps) {
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleNameClick = () => {
+    if (isAdmin && onNameUpdate) {
+      setIsEditing(true);
+    }
+  };
+
+  const handleNameSubmit = (newName: string) => {
+    onNameUpdate?.(newName);
+    setIsEditing(false);
+  };
+
   return (
     <header className="game-header">
-      <h1 className="game-name">{gameName}</h1>
-      {isAdmin && <span className="admin-badge">Admin</span>}
+      <div className="game-header-content">
+        {isEditing ? (
+          <InlineTextEditor
+            value={gameName}
+            onSubmit={handleNameSubmit}
+            onCancel={() => setIsEditing(false)}
+            placeholder="Game name"
+            className="game-name-editor"
+          />
+        ) : (
+          <h1
+            className={`game-name ${isAdmin ? 'editable' : ''}`}
+            onClick={handleNameClick}
+          >
+            {gameName}
+          </h1>
+        )}
+        {isAdmin && <span className="admin-badge">Admin</span>}
+      </div>
+      {isAdmin && (
+        <div className="header-actions">
+          {onQuickCopy && (
+            <button
+              type="button"
+              className="header-action-btn"
+              onClick={onQuickCopy}
+              title="Copy viewer link"
+              aria-label="Copy viewer link"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          )}
+          {canShare && onShare && (
+            <button
+              type="button"
+              className="header-action-btn"
+              onClick={onShare}
+              title="Share"
+              aria-label="Share"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
     </header>
   );
 }

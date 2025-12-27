@@ -9,7 +9,7 @@ import {
 import type { Unsubscribe } from 'firebase/firestore';
 import { nanoid } from 'nanoid';
 import { db } from './config';
-import type { Game, GameData, Player } from './types';
+import type { Game, GameData, Player, SortOrder } from './types';
 import { generateGameId, generateAdminToken } from '../utils/urlGenerator';
 
 const GAMES_COLLECTION = 'games';
@@ -41,6 +41,7 @@ export async function createGame(
     createdAt: now,
     expiresAt,
     players,
+    sortOrder: 'high-to-low',
   };
 
   await setDoc(doc(db, GAMES_COLLECTION, gameId), gameData);
@@ -69,7 +70,12 @@ export async function getGame(gameId: string): Promise<Game | null> {
     return null;
   }
 
-  return { id: docSnap.id, ...data };
+  // Provide default sortOrder for games created before this feature
+  return {
+    id: docSnap.id,
+    ...data,
+    sortOrder: data.sortOrder ?? 'high-to-low',
+  };
 }
 
 /**
@@ -197,6 +203,83 @@ export async function reorderPlayers(
 }
 
 /**
+ * Updates the game name
+ */
+export async function updateGameName(
+  gameId: string,
+  adminToken: string,
+  newName: string
+): Promise<void> {
+  const game = await getGame(gameId);
+
+  if (!game) {
+    throw new Error('Game not found');
+  }
+
+  if (game.adminToken !== adminToken) {
+    throw new Error('Invalid admin token');
+  }
+
+  await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
+    name: newName,
+    adminToken,
+  });
+}
+
+/**
+ * Updates a player's name
+ */
+export async function updatePlayerName(
+  gameId: string,
+  adminToken: string,
+  playerId: string,
+  newName: string
+): Promise<void> {
+  const game = await getGame(gameId);
+
+  if (!game) {
+    throw new Error('Game not found');
+  }
+
+  if (game.adminToken !== adminToken) {
+    throw new Error('Invalid admin token');
+  }
+
+  const updatedPlayers = game.players.map((player) =>
+    player.id === playerId ? { ...player, name: newName } : player
+  );
+
+  await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
+    players: updatedPlayers,
+    adminToken,
+  });
+}
+
+/**
+ * Updates the sort order for viewers
+ */
+export async function updateSortOrder(
+  gameId: string,
+  adminToken: string,
+  sortOrder: SortOrder
+): Promise<void> {
+  const game = await getGame(gameId);
+
+  if (!game) {
+    throw new Error('Game not found');
+  }
+
+  if (game.adminToken !== adminToken) {
+    throw new Error('Invalid admin token');
+  }
+
+  await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
+    sortOrder,
+    adminToken,
+  });
+}
+
+/**
  * Subscribes to real-time updates for a game
  */
 export function subscribeToGame(
@@ -220,7 +303,12 @@ export function subscribeToGame(
         return;
       }
 
-      callback({ id: snapshot.id, ...data });
+      // Provide default sortOrder for games created before this feature
+      callback({
+        id: snapshot.id,
+        ...data,
+        sortOrder: data.sortOrder ?? 'high-to-low',
+      });
     },
     (error) => {
       console.error('Error subscribing to game:', error);

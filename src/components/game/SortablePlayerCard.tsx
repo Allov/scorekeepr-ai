@@ -9,6 +9,7 @@ interface SortablePlayerCardProps {
   rank: number;
   isAdmin: boolean;
   onScoreUpdate?: (playerId: string, newScore: number) => void;
+  onNameUpdate?: (playerId: string, newName: string) => void;
   isPending?: boolean;
 }
 
@@ -17,6 +18,7 @@ export default function SortablePlayerCard({
   rank,
   isAdmin,
   onScoreUpdate,
+  onNameUpdate,
   isPending = false,
 }: SortablePlayerCardProps) {
   const {
@@ -55,6 +57,7 @@ export default function SortablePlayerCard({
           rank={rank}
           isAdmin={isAdmin}
           onScoreUpdate={onScoreUpdate}
+          onNameUpdate={onNameUpdate}
           isPending={isPending}
         />
       </div>

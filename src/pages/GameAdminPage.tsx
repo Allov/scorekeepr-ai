@@ -1,10 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useGameRealtime } from '../hooks/useGameRealtime';
-import { updatePlayerScore, reorderPlayers } from '../firebase/firestore';
+import {
+  updatePlayerScore,
+  updatePlayerName,
+  updateGameName,
+  updateSortOrder,
+  reorderPlayers,
+} from '../firebase/firestore';
+import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
 import GameHeader from '../components/game/GameHeader';
 import SortablePlayerList from '../components/game/SortablePlayerList';
+import SortOrderSelector from '../components/game/SortOrderSelector';
 import './GamePage.css';
 
 export default function GameAdminPage() {
@@ -55,6 +63,36 @@ export default function GameAdminPage() {
     });
   }, [gameId, adminToken]);
 
+  const handlePlayerNameUpdate = useCallback(async (playerId: string, newName: string) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    updatePlayerName(gameId, adminToken, playerId, newName).catch((err) => {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to update player name');
+    });
+  }, [gameId, adminToken]);
+
+  const handleGameNameUpdate = useCallback(async (newName: string) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    updateGameName(gameId, adminToken, newName).catch((err) => {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to update game name');
+    });
+  }, [gameId, adminToken]);
+
+  const handleSortOrderChange = useCallback(async (sortOrder: SortOrder) => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    updateSortOrder(gameId, adminToken, sortOrder).catch((err) => {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to update sort order');
+    });
+  }, [gameId, adminToken]);
+
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -67,6 +105,27 @@ export default function GameAdminPage() {
       document.body.removeChild(textArea);
     }
   };
+
+  const handleNativeShare = async () => {
+    if (!game || !gameId) return;
+
+    const viewerUrl = getViewerUrl(gameId);
+
+    try {
+      await navigator.share({
+        title: game.name,
+        text: `Follow the scores for ${game.name}`,
+        url: viewerUrl,
+      });
+    } catch (err) {
+      // User cancelled or share failed - ignore
+      if (err instanceof Error && err.name !== 'AbortError') {
+        console.error('Share failed:', err);
+      }
+    }
+  };
+
+  const canShare = typeof navigator.share === 'function';
 
   if (loading) {
     return (
@@ -127,7 +186,14 @@ export default function GameAdminPage() {
   return (
     <div className="game-page">
       <div className="container">
-        <GameHeader gameName={game.name} isAdmin />
+        <GameHeader
+          gameName={game.name}
+          isAdmin
+          onNameUpdate={handleGameNameUpdate}
+          onQuickCopy={() => copyToClipboard(viewerUrl)}
+          onShare={handleNativeShare}
+          canShare={canShare}
+        />
 
         {updateError && (
           <div className="error-banner" style={{ marginBottom: '1rem' }}>
@@ -135,9 +201,15 @@ export default function GameAdminPage() {
           </div>
         )}
 
+        <SortOrderSelector
+          value={game.sortOrder}
+          onChange={handleSortOrderChange}
+        />
+
         <SortablePlayerList
           players={orderedPlayers}
           onScoreUpdate={handleScoreUpdate}
+          onNameUpdate={handlePlayerNameUpdate}
           onReorder={handleReorder}
           pendingPlayerIds={new Set(pendingUpdates.keys())}
         />
@@ -157,12 +229,20 @@ export default function GameAdminPage() {
             >
               Copy
             </button>
+            {canShare && (
+              <button
+                className="share-native-btn"
+                onClick={handleNativeShare}
+              >
+                Share
+              </button>
+            )}
           </div>
         </div>
 
         <footer className="admin-footer">
           <span className="admin-indicator">Admin mode</span>
-          <span className="edit-hint">Drag to reorder, tap score to edit</span>
+          <span className="edit-hint">Drag to reorder, tap to edit names and scores</span>
         </footer>
       </div>
     </div>

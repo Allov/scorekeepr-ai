@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Player } from '../../firebase/types';
 import ScoreEditor from './ScoreEditor';
+import InlineTextEditor from './InlineTextEditor';
 import './PlayerCard.css';
 
 interface PlayerCardProps {
@@ -8,6 +9,7 @@ interface PlayerCardProps {
   rank: number;
   isAdmin: boolean;
   onScoreUpdate?: (playerId: string, newScore: number) => void;
+  onNameUpdate?: (playerId: string, newName: string) => void;
   isPending?: boolean;
 }
 
@@ -16,9 +18,11 @@ export default function PlayerCard({
   rank,
   isAdmin,
   onScoreUpdate,
+  onNameUpdate,
   isPending = false,
 }: PlayerCardProps) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditingScore, setIsEditingScore] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
   const [hasFlash, setHasFlash] = useState(false);
   const prevScoreRef = useRef(player.score);
 
@@ -35,20 +39,36 @@ export default function PlayerCard({
 
   const handleScoreClick = () => {
     if (isAdmin && !isPending) {
-      setIsEditing(true);
+      setIsEditingScore(true);
     }
   };
 
   const handleScoreSubmit = (newScore: number) => {
     if (onScoreUpdate && newScore !== player.score) {
-      // Optimistic update - fires immediately, no await needed
       onScoreUpdate(player.id, newScore);
     }
-    setIsEditing(false);
+    setIsEditingScore(false);
   };
 
-  const handleCancel = () => {
-    setIsEditing(false);
+  const handleScoreCancel = () => {
+    setIsEditingScore(false);
+  };
+
+  const handleNameClick = () => {
+    if (isAdmin && onNameUpdate && !isPending) {
+      setIsEditingName(true);
+    }
+  };
+
+  const handleNameSubmit = (newName: string) => {
+    if (onNameUpdate && newName !== player.name) {
+      onNameUpdate(player.id, newName);
+    }
+    setIsEditingName(false);
+  };
+
+  const handleNameCancel = () => {
+    setIsEditingName(false);
   };
 
   const getRankEmoji = (rank: number) => {
@@ -74,17 +94,32 @@ export default function PlayerCard({
         </div>
       )}
 
-      <div className="player-name">{player.name}</div>
+      <div
+        className={`player-name ${isAdmin && onNameUpdate ? 'editable' : ''}`}
+        onClick={handleNameClick}
+      >
+        {isEditingName ? (
+          <InlineTextEditor
+            value={player.name}
+            onSubmit={handleNameSubmit}
+            onCancel={handleNameCancel}
+            placeholder="Player name"
+            className="player-name-editor"
+          />
+        ) : (
+          player.name
+        )}
+      </div>
 
       <div
         className={`player-score ${isAdmin ? 'editable' : ''} ${isPending ? 'syncing' : ''}`}
         onClick={handleScoreClick}
       >
-        {isEditing ? (
+        {isEditingScore ? (
           <ScoreEditor
             currentScore={player.score}
             onSubmit={handleScoreSubmit}
-            onCancel={handleCancel}
+            onCancel={handleScoreCancel}
           />
         ) : (
           <span className="score-value">{player.score}</span>

@@ -1,0 +1,17 @@
+.inline-text-editor {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 2px solid var(--primary-color);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.inline-text-editor::placeholder {
+  color: var(--text-muted);
+}
