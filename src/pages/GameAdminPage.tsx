@@ -7,6 +7,7 @@ import {
   updateGameName,
   updateSortOrder,
   reorderPlayers,
+  undoLastAction,
 } from '../firebase/firestore';
 import type { SortOrder } from '../firebase/types';
 import { getViewerUrl } from '../utils/urlGenerator';
@@ -127,6 +128,23 @@ export default function GameAdminPage() {
 
   const canShare = typeof navigator.share === 'function';
 
+  const handleUndo = useCallback(async () => {
+    if (!gameId || !adminToken) return;
+
+    setUpdateError(null);
+
+    try {
+      const undoneEntry = await undoLastAction(gameId, adminToken);
+      if (!undoneEntry) {
+        setUpdateError('Nothing to undo');
+      }
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Failed to undo');
+    }
+  }, [gameId, adminToken]);
+
+  const canUndo = game?.history && game.history.length > 0;
+
   if (loading) {
     return (
       <div className="game-page">
@@ -193,6 +211,8 @@ export default function GameAdminPage() {
           onQuickCopy={() => copyToClipboard(viewerUrl)}
           onShare={handleNativeShare}
           canShare={canShare}
+          onUndo={handleUndo}
+          canUndo={canUndo}
         />
 
         {updateError && (

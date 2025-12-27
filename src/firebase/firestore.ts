@@ -9,11 +9,19 @@ import {
 import type { Unsubscribe } from 'firebase/firestore';
 import { nanoid } from 'nanoid';
 import { db } from './config';
-import type { Game, GameData, Player, SortOrder } from './types';
+import type { Game, GameData, Player, SortOrder, HistoryEntry } from './types';
 import { generateGameId, generateAdminToken } from '../utils/urlGenerator';
 
 const GAMES_COLLECTION = 'games';
 const GAME_TTL_HOURS = 24;
+const MAX_HISTORY_ENTRIES = 100;
+
+/**
+ * Creates a score snapshot from current players
+ */
+function createScoreSnapshot(players: Player[]): Record<string, number> {
+  return Object.fromEntries(players.map((p) => [p.id, p.score]));
+}
 
 /**
  * Creates a new game with the given name and player names
@@ -42,6 +50,7 @@ export async function createGame(
     expiresAt,
     players,
     sortOrder: 'high-to-low',
+    history: [],
   };
 
   await setDoc(doc(db, GAMES_COLLECTION, gameId), gameData);
@@ -70,11 +79,12 @@ export async function getGame(gameId: string): Promise<Game | null> {
     return null;
   }
 
-  // Provide default sortOrder for games created before this feature
+  // Provide defaults for games created before these features
   return {
     id: docSnap.id,
     ...data,
     sortOrder: data.sortOrder ?? 'high-to-low',
+    history: data.history ?? [],
   };
 }
 
@@ -97,13 +107,36 @@ export async function updatePlayerScore(
     throw new Error('Invalid admin token');
   }
 
-  const updatedPlayers = game.players.map((player) =>
-    player.id === playerId ? { ...player, score: newScore } : player
+  const player = game.players.find((p) => p.id === playerId);
+  if (!player) {
+    throw new Error('Player not found');
+  }
+
+  const previousScore = player.score;
+
+  const updatedPlayers = game.players.map((p) =>
+    p.id === playerId ? { ...p, score: newScore } : p
   );
+
+  // Create history entry
+  const historyEntry: HistoryEntry = {
+    id: nanoid(8),
+    timestamp: Timestamp.now(),
+    action: 'score_change',
+    playerId,
+    playerName: player.name,
+    previousValue: previousScore,
+    newValue: newScore,
+    scoreSnapshot: createScoreSnapshot(updatedPlayers),
+  };
+
+  // Keep history bounded
+  const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);
 
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: updatedPlayers,
-    adminToken, // Include adminToken for security rule validation
+    history: updatedHistory,
+    adminToken,
   });
 }
 
@@ -183,6 +216,8 @@ export async function reorderPlayers(
     throw new Error('Invalid admin token');
   }
 
+  const previousOrder = game.players.map((p) => p.id);
+
   // Create a map for quick lookup
   const playerMap = new Map(game.players.map((p) => [p.id, p]));
 
@@ -196,8 +231,21 @@ export async function reorderPlayers(
     throw new Error('Invalid player order');
   }
 
+  // Create history entry
+  const historyEntry: HistoryEntry = {
+    id: nanoid(8),
+    timestamp: Timestamp.now(),
+    action: 'reorder',
+    previousValue: previousOrder,
+    newValue: playerIds,
+    scoreSnapshot: createScoreSnapshot(game.players),
+  };
+
+  const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);
+
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: reorderedPlayers,
+    history: updatedHistory,
     adminToken,
   });
 }
@@ -220,8 +268,23 @@ export async function updateGameName(
     throw new Error('Invalid admin token');
   }
 
+  const previousName = game.name;
+
+  // Create history entry
+  const historyEntry: HistoryEntry = {
+    id: nanoid(8),
+    timestamp: Timestamp.now(),
+    action: 'game_name_change',
+    previousValue: previousName,
+    newValue: newName,
+    scoreSnapshot: createScoreSnapshot(game.players),
+  };
+
+  const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);
+
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     name: newName,
+    history: updatedHistory,
     adminToken,
   });
 }
@@ -245,12 +308,34 @@ export async function updatePlayerName(
     throw new Error('Invalid admin token');
   }
 
-  const updatedPlayers = game.players.map((player) =>
-    player.id === playerId ? { ...player, name: newName } : player
+  const player = game.players.find((p) => p.id === playerId);
+  if (!player) {
+    throw new Error('Player not found');
+  }
+
+  const previousName = player.name;
+
+  const updatedPlayers = game.players.map((p) =>
+    p.id === playerId ? { ...p, name: newName } : p
   );
+
+  // Create history entry
+  const historyEntry: HistoryEntry = {
+    id: nanoid(8),
+    timestamp: Timestamp.now(),
+    action: 'name_change',
+    playerId,
+    playerName: newName,
+    previousValue: previousName,
+    newValue: newName,
+    scoreSnapshot: createScoreSnapshot(game.players),
+  };
+
+  const updatedHistory = [...game.history, historyEntry].slice(-MAX_HISTORY_ENTRIES);
 
   await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
     players: updatedPlayers,
+    history: updatedHistory,
     adminToken,
   });
 }
@@ -280,6 +365,79 @@ export async function updateSortOrder(
 }
 
 /**
+ * Undoes the last action in the history
+ */
+export async function undoLastAction(
+  gameId: string,
+  adminToken: string
+): Promise<HistoryEntry | null> {
+  const game = await getGame(gameId);
+
+  if (!game) {
+    throw new Error('Game not found');
+  }
+
+  if (game.adminToken !== adminToken) {
+    throw new Error('Invalid admin token');
+  }
+
+  if (game.history.length === 0) {
+    return null;
+  }
+
+  const lastEntry = game.history[game.history.length - 1];
+  const updatedHistory = game.history.slice(0, -1);
+
+  // Revert the action based on type
+  let updatedPlayers = game.players;
+  let updatedName = game.name;
+
+  switch (lastEntry.action) {
+    case 'score_change':
+      if (lastEntry.playerId) {
+        updatedPlayers = game.players.map((p) =>
+          p.id === lastEntry.playerId
+            ? { ...p, score: lastEntry.previousValue as number }
+            : p
+        );
+      }
+      break;
+
+    case 'name_change':
+      if (lastEntry.playerId) {
+        updatedPlayers = game.players.map((p) =>
+          p.id === lastEntry.playerId
+            ? { ...p, name: lastEntry.previousValue as string }
+            : p
+        );
+      }
+      break;
+
+    case 'game_name_change':
+      updatedName = lastEntry.previousValue as string;
+      break;
+
+    case 'reorder':
+      // Restore original player order
+      const previousOrder = lastEntry.previousValue as string[];
+      const playerMap = new Map(game.players.map((p) => [p.id, p]));
+      updatedPlayers = previousOrder
+        .map((id) => playerMap.get(id))
+        .filter((p): p is Player => p !== undefined);
+      break;
+  }
+
+  await updateDoc(doc(db, GAMES_COLLECTION, gameId), {
+    players: updatedPlayers,
+    name: updatedName,
+    history: updatedHistory,
+    adminToken,
+  });
+
+  return lastEntry;
+}
+
+/**
  * Subscribes to real-time updates for a game
  */
 export function subscribeToGame(
@@ -303,11 +461,12 @@ export function subscribeToGame(
         return;
       }
 
-      // Provide default sortOrder for games created before this feature
+      // Provide defaults for games created before these features
       callback({
         id: snapshot.id,
         ...data,
         sortOrder: data.sortOrder ?? 'high-to-low',
+        history: data.history ?? [],
       });
     },
     (error) => {

@@ -86,3 +86,15 @@
 .header-action-btn:active {
   background: var(--bg-tertiary);
 }
+
+.header-action-btn.disabled,
+.header-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.header-action-btn.disabled:hover,
+.header-action-btn:disabled:hover {
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}

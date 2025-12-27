@@ -2,6 +2,20 @@ import { Timestamp } from 'firebase/firestore';
 
 export type SortOrder = 'high-to-low' | 'low-to-high' | 'custom';
 
+export type HistoryActionType = 'score_change' | 'name_change' | 'game_name_change' | 'reorder';
+
+export interface HistoryEntry {
+  id: string;
+  timestamp: Timestamp;
+  action: HistoryActionType;
+  playerId?: string;
+  playerName?: string;
+  previousValue: string | number | string[];
+  newValue: string | number | string[];
+  // Snapshot of all player scores at this point in time
+  scoreSnapshot: Record<string, number>;
+}
+
 export interface Player {
   id: string;
   name: string;
@@ -16,6 +30,7 @@ export interface Game {
   expiresAt: Timestamp;
   players: Player[];
   sortOrder: SortOrder;
+  history: HistoryEntry[];
 }
 
 export interface GameData {
@@ -25,4 +40,5 @@ export interface GameData {
   expiresAt: Timestamp;
   players: Player[];
   sortOrder: SortOrder;
+  history: HistoryEntry[];
 }

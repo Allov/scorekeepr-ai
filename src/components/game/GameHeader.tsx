@@ -9,6 +9,8 @@ interface GameHeaderProps {
   onQuickCopy?: () => void;
   onShare?: () => void;
   canShare?: boolean;
+  onUndo?: () => void;
+  canUndo?: boolean;
 }
 
 export default function GameHeader({
@@ -18,6 +20,8 @@ export default function GameHeader({
   onQuickCopy,
   onShare,
   canShare,
+  onUndo,
+  canUndo,
 }: GameHeaderProps) {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -55,6 +59,21 @@ export default function GameHeader({
       </div>
       {isAdmin && (
         <div className="header-actions">
+          {onUndo && (
+            <button
+              type="button"
+              className={`header-action-btn ${!canUndo ? 'disabled' : ''}`}
+              onClick={onUndo}
+              disabled={!canUndo}
+              title="Undo last action"
+              aria-label="Undo last action"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </button>
+          )}
           {onQuickCopy && (
             <button
               type="button"
