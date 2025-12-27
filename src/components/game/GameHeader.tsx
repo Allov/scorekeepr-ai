@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import InlineTextEditor from './InlineTextEditor';
+import { useState, useEffect } from 'react';
+import type { KeyboardEvent, FocusEvent } from 'react';
 import './GameHeader.css';
 
 interface GameHeaderProps {
@@ -25,39 +25,46 @@ export default function GameHeader({
   canUndo,
   onReset,
 }: GameHeaderProps) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [nameValue, setNameValue] = useState(gameName);
 
-  const handleNameClick = () => {
-    if (isAdmin && onNameUpdate) {
-      setIsEditing(true);
+  useEffect(() => {
+    setNameValue(gameName);
+  }, [gameName]);
+
+  const handleNameBlur = (e: FocusEvent<HTMLInputElement>) => {
+    const trimmed = e.target.value.trim();
+    if (trimmed && trimmed !== gameName && onNameUpdate) {
+      onNameUpdate(trimmed);
+    } else {
+      setNameValue(gameName);
     }
   };
 
-  const handleNameSubmit = (newName: string) => {
-    onNameUpdate?.(newName);
-    setIsEditing(false);
+  const handleNameKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.currentTarget.blur();
+    } else if (e.key === 'Escape') {
+      setNameValue(gameName);
+      e.currentTarget.blur();
+    }
   };
 
   return (
     <header className="game-header">
       <div className="game-header-content">
-        {isEditing ? (
-          <InlineTextEditor
-            value={gameName}
-            onSubmit={handleNameSubmit}
-            onCancel={() => setIsEditing(false)}
+        {isAdmin && onNameUpdate ? (
+          <input
+            type="text"
+            value={nameValue}
+            onChange={(e) => setNameValue(e.target.value)}
+            onBlur={handleNameBlur}
+            onKeyDown={handleNameKeyDown}
+            className="game-name-input"
             placeholder="Game name"
-            className="game-name-editor"
           />
         ) : (
-          <h1
-            className={`game-name ${isAdmin ? 'editable' : ''}`}
-            onClick={handleNameClick}
-          >
-            {gameName}
-          </h1>
+          <h1 className="game-name">{gameName}</h1>
         )}
-        {isAdmin && <span className="admin-badge">Admin</span>}
       </div>
       {(isAdmin || onQuickCopy || (canShare && onShare)) && (
         <div className="header-actions">

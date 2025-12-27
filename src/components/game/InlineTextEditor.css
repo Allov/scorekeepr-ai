@@ -3,17 +3,24 @@
   font-size: inherit;
   font-weight: inherit;
   color: var(--text-primary);
-  background: var(--bg-primary);
-  border: 2px solid var(--primary-color);
-  border-radius: 8px;
+  background: var(--bg-secondary);
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 8px 8px 0 0;
   padding: 0.5rem 0.75rem;
   outline: none;
   width: 100%;
   box-sizing: border-box;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.inline-text-editor:hover {
+  border-bottom-color: var(--text-muted);
 }
 
 .inline-text-editor:focus {
-  box-shadow: 0 0 0 3px var(--primary-color-alpha);
+  border-bottom-color: var(--primary-color);
+  background: var(--bg-tertiary);
 }
 
 .inline-text-editor::placeholder {

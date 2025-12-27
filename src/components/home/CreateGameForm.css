@@ -16,19 +16,24 @@
 }
 
 .form-group input {
-  padding: 0.875rem 1rem;
+  padding: 0.75rem 1rem;
   font-size: 1rem;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 8px 8px 0 0;
   background: var(--bg-secondary);
   color: var(--text-primary);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.form-group input:hover {
+  border-bottom-color: var(--text-muted);
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px var(--primary-color-alpha);
+  border-bottom-color: var(--primary-color);
+  background: var(--bg-tertiary);
 }
 
 .form-group input::placeholder {
@@ -43,7 +48,8 @@
 
 .player-input-row {
   display: flex;
-  gap: 0.5rem;
+  align-items: end;
+  gap: 0.75rem;
 }
 
 .player-input-row input {
@@ -51,22 +57,21 @@
 }
 
 .remove-player-btn {
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
   font-weight: bold;
-  color: var(--danger-color);
+  color: var(--text-muted);
   background: transparent;
-  border: 2px solid var(--danger-color);
-  border-radius: 8px;
+  border: none;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition: color 0.2s;
 }
 
 .remove-player-btn:hover:not(:disabled) {
-  background: var(--danger-color);
-  color: white;
+  color: var(--danger-color);
 }
 
 .remove-player-btn:disabled {
@@ -76,7 +81,8 @@
 
 .add-player-row {
   display: flex;
-  gap: 0.5rem;
+  align-items: end;
+  gap: 0.75rem;
   margin-top: 0.5rem;
 }
 
@@ -85,13 +91,14 @@
 }
 
 .add-player-btn {
-  padding: 0.875rem 1.25rem;
-  font-size: 1rem;
+  padding: 0.5rem 1rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--primary-color);
   background: transparent;
-  border: 2px solid var(--primary-color);
-  border-radius: 8px;
+  border: 1px solid var(--primary-color);
+  border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }

@@ -10,9 +10,10 @@
   transition: background-color 0.3s ease;
 }
 
-/* Admin mode: no rank column */
+/* Admin mode: no rank column, align inputs at bottom */
 .player-card.admin {
   grid-template-columns: 1fr auto;
+  align-items: end;
 }
 
 .player-card.flash {
@@ -53,32 +54,37 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 
-.player-name.editable {
-  cursor: pointer;
-  padding: 0.25rem 0.5rem;
-  margin: -0.25rem -0.5rem;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-}
-
-.player-name.editable:hover {
-  background: var(--bg-tertiary);
-}
-
-/* Remove padding/margin when editing to avoid double spacing */
-.player-name.editable:has(.inline-text-editor) {
-  padding: 0;
-  margin: 0;
-  background: transparent;
-}
-
-.player-name-editor {
+/* Always-visible inline name input for admin */
+.player-name-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.75rem;
+  font-family: inherit;
   font-size: 1.125rem;
   font-weight: 500;
-  width: 100%;
-  min-width: 100px;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 8px 8px 0 0;
+  outline: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.player-name-input:hover {
+  border-bottom-color: var(--text-muted);
+}
+
+.player-name-input:focus {
+  border-bottom-color: var(--primary-color);
+  background: var(--bg-primary);
+}
+
+.player-name-input:disabled {
+  opacity: 0.6;
 }
 
 .player-score {
@@ -88,25 +94,49 @@
   min-width: 80px;
 }
 
-.player-score.editable {
-  cursor: pointer;
-  padding: 0.5rem 0.75rem;
-  margin: -0.5rem -0.75rem;
-  border-radius: 8px;
-  transition: background-color 0.2s;
-}
-
-.player-score.editable:hover {
+/* Always-visible inline score input for admin */
+.player-score-input {
+  width: 80px;
+  height: 44px;
+  padding: 0 0.75rem;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
   background: var(--bg-tertiary);
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 8px 8px 0 0;
+  outline: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
-.player-score.updating {
+.player-score-input:hover {
+  border-bottom-color: var(--text-muted);
+}
+
+.player-score-input:focus {
+  border-bottom-color: var(--primary-color);
+  background: var(--bg-primary);
+}
+
+.player-score-input:disabled {
   opacity: 0.6;
-  pointer-events: none;
+}
+
+.player-score-input.positive {
+  color: var(--success-color);
+}
+
+.player-score-input.negative {
+  color: var(--danger-color);
 }
 
 /* Syncing state - subtle indicator while waiting for server confirmation */
-.player-score.syncing .score-value {
+.player-score.syncing .score-value,
+.player-score.syncing .player-score-input {
   opacity: 0.7;
 }
 
@@ -153,19 +183,3 @@
   color: var(--danger-color);
 }
 
-/* Admin mode indicator */
-.player-card.admin .player-score.editable::after {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-left: 8px;
-  background: var(--primary-color);
-  border-radius: 50%;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.player-card.admin .player-score.editable:hover::after {
-  opacity: 1;
-}
