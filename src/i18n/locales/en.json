@@ -35,7 +35,9 @@
     "creating": "Creating...",
     "createGame": "Create Game",
     "minPlayersHint": "Add at least 2 players to start",
-    "removePlayer": "Remove player {{number}}"
+    "removePlayer": "Remove player {{number}}",
+    "termsLabel": "I agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>",
+    "termsRequired": "You must accept the terms to continue"
   },
   "game": {
     "loadingGame": "Loading game...",
@@ -125,5 +127,36 @@
   "languages": {
     "en": "English",
     "fr": "Francais"
+  },
+  "legal": {
+    "backToHome": "Back to Home",
+    "termsTitle": "Terms of Service",
+    "termsLastUpdated": "Last updated: {{date}}",
+    "termsIntro": "By using scorekeepr, you agree to these terms.",
+    "termsUseTitle": "Use of Service",
+    "termsUseContent": "scorekeepr is a free score tracking tool. You may use it for personal, non-commercial purposes to track scores for games and activities.",
+    "termsContentTitle": "Your Content",
+    "termsContentContent": "You are responsible for the game names and player names you enter. Do not enter offensive, illegal, or inappropriate content.",
+    "termsDataTitle": "Data & Privacy",
+    "termsDataContent": "Games are temporary and automatically expire after 24 hours of inactivity. We do not require account creation or collect personal information beyond basic analytics (with your consent).",
+    "termsDisclaimerTitle": "Disclaimer",
+    "termsDisclaimerContent": "The service is provided \"as is\" without warranties. We are not responsible for data loss or service interruptions.",
+    "termsChangesTitle": "Changes",
+    "termsChangesContent": "We may update these terms at any time. Continued use of the service constitutes acceptance of any changes.",
+    "privacyTitle": "Privacy Policy",
+    "privacyLastUpdated": "Last updated: {{date}}",
+    "privacyIntro": "Your privacy is important to us. This policy explains what data we collect and how we use it.",
+    "privacyCollectTitle": "What We Collect",
+    "privacyCollectContent": "We collect game data (game names, player names, scores) that you voluntarily enter. With your consent, we collect anonymous analytics to improve the service.",
+    "privacyNoCollectTitle": "What We Don't Collect",
+    "privacyNoCollectContent": "We do not require registration, email addresses, or any personal identification. We do not use cookies for tracking.",
+    "privacyUseTitle": "How We Use Data",
+    "privacyUseContent": "Game data is used solely to provide the score tracking functionality. Analytics data helps us understand usage patterns and improve the service.",
+    "privacyRetentionTitle": "Data Retention",
+    "privacyRetentionContent": "Games automatically expire and are deleted after 24 hours of inactivity. Analytics data is aggregated and anonymized.",
+    "privacySharingTitle": "Data Sharing",
+    "privacySharingContent": "We do not sell or share your data with third parties. Game URLs can be shared by you with anyone you choose.",
+    "privacyContactTitle": "Contact",
+    "privacyContactContent": "For privacy questions, please <github>open an issue on GitHub</github>."
   }
 }

@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import type { FormEvent, KeyboardEvent, FocusEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation, Trans } from 'react-i18next';
 import { scrollInputIntoView } from '../../utils/scrollIntoView';
 import TextInput from '../ui/TextInput';
 import './CreateGameForm.css';
@@ -17,6 +17,7 @@ export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: 
   const [playerNames, setPlayerNames] = useState<string[]>(['', '']);
   const [newPlayerName, setNewPlayerName] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const addPlayerInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -67,7 +68,7 @@ export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: 
   };
 
   const validPlayerCount = playerNames.filter((name) => name.trim() !== '').length;
-  const canSubmit = gameName.trim() && validPlayerCount >= 2 && !isLoading;
+  const canSubmit = gameName.trim() && validPlayerCount >= 2 && termsAccepted && !isLoading;
   const canAddPlayer = playerNames[0]?.trim() && playerNames[1]?.trim();
 
   return (
@@ -152,6 +153,26 @@ export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: 
         </div>
       </div>
 
+      <div className="terms-group">
+        <label className="terms-label">
+          <input
+            type="checkbox"
+            checked={termsAccepted}
+            onChange={(e) => setTermsAccepted(e.target.checked)}
+            disabled={isLoading}
+          />
+          <span className="terms-text">
+            <Trans
+              i18nKey="createGame.termsLabel"
+              components={{
+                terms: <a href="/terms" target="_blank" rel="noopener noreferrer" />,
+                privacy: <a href="/privacy" target="_blank" rel="noopener noreferrer" />
+              }}
+            />
+          </span>
+        </label>
+      </div>
+
       <button
         type="submit"
         className="submit-btn"
@@ -162,6 +183,9 @@ export default function CreateGameForm({ onSubmit, isLoading, onSpamDetected }: 
 
       {validPlayerCount < 2 && (
         <p className="form-hint">{t('createGame.minPlayersHint')}</p>
+      )}
+      {validPlayerCount >= 2 && !termsAccepted && (
+        <p className="form-hint">{t('createGame.termsRequired')}</p>
       )}
     </form>
   );

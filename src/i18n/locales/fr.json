@@ -35,7 +35,9 @@
     "creating": "Création...",
     "createGame": "Créer la partie",
     "minPlayersHint": "Ajoutez au moins 2 joueurs pour commencer",
-    "removePlayer": "Supprimer le joueur {{number}}"
+    "removePlayer": "Supprimer le joueur {{number}}",
+    "termsLabel": "J'accepte les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>",
+    "termsRequired": "Vous devez accepter les conditions pour continuer"
   },
   "game": {
     "loadingGame": "Chargement de la partie...",
@@ -125,5 +127,36 @@
   "languages": {
     "en": "English",
     "fr": "Français"
+  },
+  "legal": {
+    "backToHome": "Retour à l'accueil",
+    "termsTitle": "Conditions d'utilisation",
+    "termsLastUpdated": "Dernière mise à jour : {{date}}",
+    "termsIntro": "En utilisant scorekeepr, vous acceptez ces conditions.",
+    "termsUseTitle": "Utilisation du service",
+    "termsUseContent": "scorekeepr est un outil gratuit de suivi des scores. Vous pouvez l'utiliser à des fins personnelles et non commerciales pour suivre les scores de jeux et d'activités.",
+    "termsContentTitle": "Votre contenu",
+    "termsContentContent": "Vous êtes responsable des noms de parties et de joueurs que vous entrez. N'entrez pas de contenu offensant, illégal ou inapproprié.",
+    "termsDataTitle": "Données et confidentialité",
+    "termsDataContent": "Les parties sont temporaires et expirent automatiquement après 24 heures d'inactivité. Nous ne demandons pas de création de compte et ne collectons pas d'informations personnelles au-delà des analyses de base (avec votre consentement).",
+    "termsDisclaimerTitle": "Avertissement",
+    "termsDisclaimerContent": "Le service est fourni « tel quel » sans garanties. Nous ne sommes pas responsables de la perte de données ou des interruptions de service.",
+    "termsChangesTitle": "Modifications",
+    "termsChangesContent": "Nous pouvons mettre à jour ces conditions à tout moment. L'utilisation continue du service constitue l'acceptation de toute modification.",
+    "privacyTitle": "Politique de confidentialité",
+    "privacyLastUpdated": "Dernière mise à jour : {{date}}",
+    "privacyIntro": "Votre vie privée est importante pour nous. Cette politique explique quelles données nous collectons et comment nous les utilisons.",
+    "privacyCollectTitle": "Ce que nous collectons",
+    "privacyCollectContent": "Nous collectons les données de jeu (noms de parties, noms de joueurs, scores) que vous entrez volontairement. Avec votre consentement, nous collectons des analyses anonymes pour améliorer le service.",
+    "privacyNoCollectTitle": "Ce que nous ne collectons pas",
+    "privacyNoCollectContent": "Nous n'exigeons pas d'inscription, d'adresses e-mail ou d'identification personnelle. Nous n'utilisons pas de cookies de suivi.",
+    "privacyUseTitle": "Comment nous utilisons les données",
+    "privacyUseContent": "Les données de jeu sont utilisées uniquement pour fournir la fonctionnalité de suivi des scores. Les données d'analyse nous aident à comprendre les habitudes d'utilisation et à améliorer le service.",
+    "privacyRetentionTitle": "Conservation des données",
+    "privacyRetentionContent": "Les parties expirent automatiquement et sont supprimées après 24 heures d'inactivité. Les données d'analyse sont agrégées et anonymisées.",
+    "privacySharingTitle": "Partage des données",
+    "privacySharingContent": "Nous ne vendons ni ne partageons vos données avec des tiers. Les URL de jeu peuvent être partagées par vous avec qui vous le souhaitez.",
+    "privacyContactTitle": "Contact",
+    "privacyContactContent": "Pour toute question relative à la confidentialité, veuillez <github>ouvrir un ticket sur GitHub</github>."
   }
 }
