@@ -59,9 +59,9 @@ export default function GameHeader({
         )}
         {isAdmin && <span className="admin-badge">Admin</span>}
       </div>
-      {isAdmin && (
+      {(isAdmin || onQuickCopy || (canShare && onShare)) && (
         <div className="header-actions">
-          {onUndo && (
+          {isAdmin && onUndo && (
             <button
               type="button"
               className={`header-action-btn ${!canUndo ? 'disabled' : ''}`}
@@ -107,7 +107,7 @@ export default function GameHeader({
               </svg>
             </button>
           )}
-          {onReset && (
+          {isAdmin && onReset && (
             <button
               type="button"
               className="header-action-btn"

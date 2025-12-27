@@ -10,6 +10,33 @@ export default function GameViewerPage() {
   const { gameId } = useParams<{ gameId: string }>();
   const { game, sortedPlayers, loading, error } = useGameRealtime(gameId);
 
+  const viewerUrl = gameId ? `${window.location.origin}/game/${gameId}` : '';
+  const canShare = typeof navigator.share === 'function';
+
+  const handleQuickCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(viewerUrl);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  const handleShare = async () => {
+    if (canShare && game) {
+      try {
+        await navigator.share({
+          title: game.name,
+          text: `Follow the scores for ${game.name}`,
+          url: viewerUrl,
+        });
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          console.error('Share failed:', err);
+        }
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="game-page">
@@ -53,7 +80,12 @@ export default function GameViewerPage() {
   return (
     <div className="game-page">
       <div className="container">
-        <GameHeader gameName={game.name} />
+        <GameHeader
+          gameName={game.name}
+          onQuickCopy={handleQuickCopy}
+          onShare={handleShare}
+          canShare={canShare}
+        />
         <AnimatedPlayerList players={sortedPlayers} />
         <ScoreGraph
           players={sortedPlayers}
