@@ -57,6 +57,7 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
 
   const validPlayerCount = playerNames.filter((name) => name.trim() !== '').length;
   const canSubmit = gameName.trim() && validPlayerCount >= 2 && !isLoading;
+  const canAddPlayer = playerNames[0]?.trim() && playerNames[1]?.trim();
 
   return (
     <form className="create-game-form" onSubmit={handleSubmit}>
@@ -113,13 +114,13 @@ export default function CreateGameForm({ onSubmit, isLoading }: CreateGameFormPr
             onKeyDown={handleNewPlayerKeyDown}
             placeholder="Add another player..."
             autoComplete="off"
-            disabled={isLoading}
+            disabled={!canAddPlayer || isLoading}
           />
           <button
             type="button"
             className="add-player-btn"
             onClick={addPlayer}
-            disabled={!newPlayerName.trim() || isLoading}
+            disabled={!canAddPlayer || !newPlayerName.trim() || isLoading}
           >
             Add
           </button>
